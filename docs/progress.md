@@ -27,7 +27,8 @@
 
 ## 현재 상태 (새 세션은 여기부터) — 2026-12-01
 - 콘텐츠(인물 119명·힌트 595개) 전부 검수 통과. 요약은 `docs/final_summary.md`.
-- 지금 하는 일: 인물 도트 이미지. 진행표·규칙은 `img-prompt/README.md`, 대상 목록은 `img-prompt/primary.md`.
+- 인물 도트 이미지: 1차 35명 + 2차 일부 9명, 총 44명 완료(`assets/portraits/`). 2026-12-01 사용자 결정으로 이미지 작업은 여기서 멈춘다(나머지 75명은 보류). 진행표·규칙은 `img-prompt/README.md`.
+- 다음 할 일: 앱 개발(아직 코드 없음). 지킬 점은 `docs/final_summary.md` 5·6절.
 - 지난 단계별 기록·TODO는 `docs/progress_archive.md`(Grep으로만 찾기).
 - 환경: node는 PATH에 있음(2026-12-01 확인).
 
