@@ -15,6 +15,7 @@
 - 받은 이미지는 `img-inbox/`(gitignore)에 `{id}.png`, `{id}_512.png`로 넣는다. 검수를 통과하면 64px은 `assets/portraits/{id}.png`, 512px은 `assets/portraits/512/{id}.png`로 옮겨서 커밋한다
 - 규격 검사: `node tools/check_portrait.js 파일.png ...` (크기, 투명, 반투명, 색 수, 위아래 여백, 8배 격자)
 - 눈 검수: `node tools/contact_sheet.js 출력.png 이미지들...`로 한 장에 모아 본다(이미지를 하나씩 열지 않아 토큰 절약). 출력은 scratchpad에 둔다
+- `ref-image/ref-screen/`의 화면 캡처(최대 22만 바이트)는 화면 구성을 확인할 때만 연다. 화풍 기준은 `ref-image/ref-character/yisunsin_dot_64.png` 하나만 본다.
 - 제작 순서: `primary.md`의 1차 35명(기출 4회 이상)을 먼저 한다
 
 ## `[인물]` 칸 채우는 규칙 (Claude용)

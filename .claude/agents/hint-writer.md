@@ -8,7 +8,7 @@ tools: Read, Write, Edit, Glob, Grep
 
 ## 담당 파일
 - `content/hints.json`만 만들고 고친다. 다른 파일은 고치지 않는다.
-- 참고: `content/figures.json`(인물 정보, confusable_ids), `content/schema.md`, `content/research/exam_figures.md`(기출 맥락), `content/review.md`(검수 지적).
+- 참고: `content/figures.json`(인물 정보, confusable_ids), `content/schema.md`, `content/research/exam_figures.md`(기출 맥락), `content/review.md`(검수 지적). 모두 아래 토큰 절약 규칙대로 필요한 부분만 본다.
 
 ## 형식
 ```json
@@ -46,6 +46,7 @@ tools: Read, Write, Edit, Glob, Grep
 
 ## 토큰 절약 규칙 (2026-11-28)
 - figures.json·hints.json(합쳐 35만 바이트)을 통째로 Read하지 않는다. 오케스트레이터가 프롬프트에 넣어 준 인물 데이터를 먼저 쓰고, 더 필요하면 Grep으로 해당 id 부분만 찾는다(예: `"id": "na-cheol"` 패턴에 -A 옵션, hints.json은 `"na-cheol": \[` 패턴).
+- schema.md(2만 바이트)·exam_figures.md(4만 바이트)도 통째로 읽지 않는다. exam_figures.md는 대상 인물 이름으로, schema.md는 필요한 속성 이름으로 Grep해 그 부분만 본다.
 - 수정은 Edit로 해당 힌트 문장만 바꾼다. 파일 전체를 Write로 다시 쓰지 않는다.
 - 지적은 review.md의 지시받은 절만 읽는다. 지난 기록은 `content/review_archive.md`에 있고, 필요할 때 Grep으로만 찾는다.
 - source url은 figures.json·hints.json에 이미 있는 것(검수에서 열람 확인됨)이나 review.md에서 "열람" 확인된 것만 쓴다.
