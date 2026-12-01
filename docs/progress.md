@@ -29,7 +29,7 @@
 - 콘텐츠(인물 119명·힌트 595개) 전부 검수 통과. 요약은 `docs/final_summary.md`.
 - 지금 하는 일: 인물 도트 이미지. 진행표·규칙은 `img-prompt/README.md`, 대상 목록은 `img-prompt/primary.md`.
 - 지난 단계별 기록·TODO는 `docs/progress_archive.md`(Grep으로만 찾기).
-- 환경: PATH에 node 없음 → `"/c/Program Files/Adobe/Adobe Creative Cloud Experience/libs/node.exe"` 사용.
+- 환경: node는 PATH에 있음(2026-12-01 확인).
 
 ## 결정된 사항
 - 2026-11-26: 사용자가 단계별 승인 없이 끝까지 진행하라고 지시했다("승인 없이 계속, 모두 허용"). 단계마다 progress 기록과 커밋은 계속한다. schema 변경 제안은 오케스트레이터가 판단해 반영하고 여기에 기록한다.
