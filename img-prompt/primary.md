@@ -13,9 +13,9 @@
 | 조선 전기 | 이성계 `yi-seong-gye` ✅, 세조 `sejo` ✅, 세종대왕 `sejong` ✅, 정도전 `jeong-do-jeon` ✅ |
 | 조선 후기 | 영조 `yeongjo` ✅, 김정희 `gim-jeong-hui` ✅, 정조 `jeongjo` ✅, 조선 숙종 `joseon-sukjong` ✅ |
 | 개항기 | 고종 `joseon-gojong` ✅, 흥선 대원군 `heungseon-daewongun` ✅, 김옥균 `gim-ok-gyun` ✅, 민겸호 `min-gyeom-ho` ✅, 양헌수 `yang-heon-su` ✅, 김홍집 `gim-hong-jip` ✅, 순종 `sunjong` ✅ |
-| 일제강점기 | 김구 `gim-gu` ✅, 김원봉 `gim-won-bong` ✅, 지청천 `ji-cheong-cheon` 📝, 김규식 `gim-gyu-sik` ✅ |
-| 현대 | 박정희 `bak-jeong-hui` ✅, 이승만 `yi-seung-man` ✅, 노태우 `no-tae-u` ✅, 김대중 `gim-dae-jung` 📝, 김영삼 `gim-yeong-sam` 📝 |
+| 일제강점기 | 김구 `gim-gu` ✅, 김원봉 `gim-won-bong` ✅, 지청천 `ji-cheong-cheon` ✅, 김규식 `gim-gyu-sik` ✅ |
+| 현대 | 박정희 `bak-jeong-hui` ✅, 이승만 `yi-seung-man` ✅, 노태우 `no-tae-u` ✅, 김대중 `gim-dae-jung` ✅, 김영삼 `gim-yeong-sam` ✅ |
 
-진행: ✅ 32 / 📝 3 / ⬜ 0 (📝 김대중·지청천·김영삼 모두 batch7.md). 2차 15명 중 7명(우거왕, 장수왕, 진흥왕, 궁예, 최영, 조광조, 안중근)도 batch7.md
+진행: 1차 35명 전원 ✅ (2026-12-01). 2차 15명 중 8명(광개토대왕, 우거왕, 장수왕, 진흥왕, 궁예, 최영, 조광조, 안중근) ✅, 남은 7명: 고려 성종, 최충헌, 묘청, 송시열, 최익현, 여운형, 박상진
 
 batch1.md의 권율, 광개토대왕, 의천, 진성여왕, 전봉준, 안중근은 1차가 아니다. 만들어도 되지만 순서는 뒤로 미룬다. 그중 의천·광개토대왕은 이미 만들어 커밋했다.
