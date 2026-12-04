@@ -6,9 +6,18 @@ from collections import Counter  # 값별 개수를 세는 도구
 DATA_PATH = Path(__file__).resolve().parent.parent / "content" / "figures.json"
 
 def load_figures():
-    """figures.json을 읽어 인물 리스트를 돌려준다. 다른 단계 코드에서도 이 함수를 가져다 쓴다."""
+    """figures.json을 읽고, 빈 활동 연도를 채운 인물 리스트를 돌려준다. 다른 단계 코드에서도 이 함수를 가져다 쓴다."""
     with open(DATA_PATH, encoding="utf-8") as f:  # 한글이 있으니 utf-8을 꼭 지정한다
-        return json.load(f)                       # 결과: 딕셔너리 119개가 담긴 리스트
+        figures = json.load(f)                    # 결과: 딕셔너리 119개가 담긴 리스트
+
+    # 결측치 처리(2026-12-04 결정): 시작 연도가 없으면 끝 연도로, 끝이 없으면 시작으로 채운다.
+    for fig in figures:
+        ap = fig["active_period"]  # 복사가 아니라 같은 딕셔너리를 가리킨다 → ap를 고치면 fig도 바뀐다
+        if ap["start"] is None:
+            ap["start"] = ap["end"]
+        if ap["end"] is None:
+            ap["end"] = ap["start"]
+    return figures
 
 # 아래 코드는 이 파일을 직접 실행할 때만 돈다(다른 파일이 import할 때는 돌지 않는다).
 if __name__ == "__main__":
