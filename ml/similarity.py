@@ -41,6 +41,16 @@ def jaccard(set_a, set_b):
     return len(set_a & set_b) / len(union) # &는 교집합: 둘 다 가진 값
 
 
+def cosine(set_a, set_b):
+    """코사인 = 겹친 개수 / √(A 개수 × B 개수). 한쪽에만 있는 값을 Jaccard보다 덜 깎는다.
+    (2026-12-07) 값이 몇 개 붙었는지는 DB 작성 때의 우연이라, 개수에 덜 휘둘리는 쪽을 고름."""
+    set_a, set_b = set(set_a), set(set_b)   # 리스트 → 집합
+    if not set_a or not set_b:              # 한쪽이 비면 분모가 0 → 막는다
+        return 0.0
+    overlap = len(set_a & set_b)            # 둘 다 가진 값의 개수
+    return overlap / math.sqrt(len(set_a) * len(set_b))  # 예: [군사,경제,외교] vs [군사] → 1/√3 = 0.58
+
+
 def mid_year(fig):
     """활동 기간의 가운데 해. 기간 길이가 달라도 한 점으로 비교하려고 쓴다."""
     ap = fig["active_period"]
@@ -59,8 +69,8 @@ def gower(a, b):
     parts = {
         "era": era_score(a, b),
         "state": state_score(a, b),
-        "roles": jaccard(a["roles"], b["roles"]),
-        "fields": jaccard(a["fields"], b["fields"]),
+        "roles": cosine(a["roles"], b["roles"]),    # Jaccard → 코사인(2026-12-07)
+        "fields": cosine(a["fields"], b["fields"]),
         "year": year_score(a, b),
     }
     # 가중 평균 = Σ(무게 × 점수) / Σ무게
