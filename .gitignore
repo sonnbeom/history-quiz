@@ -2,3 +2,4 @@
 img-inbox/
 ml/.venv/
 ml/__pycache__/
+ml/year_curve.png
