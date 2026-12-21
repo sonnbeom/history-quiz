@@ -172,4 +172,4 @@ Gower(종합 등급) 0.919 / 0.889.
 
 - bootstrap: lsa+sroberta가 sroberta를 이긴 비율 79.5%(그대로)·86.7%(2^g−1), 구간이 0을 포함 → "모든 각도에서 가장 좋다"까지만 말할 수 있고 "확실히 낫다"는 아님.
 - 모델: sroberta 디스크 423MB·문장당 3.2ms, bge-m3 4.3GB·12.8ms(CPU). 인물 벡터는 미리 계산해 두므로 속도는 앱 실행에 거의 영향 없음, 크기는 배포에 영향.
-- **제안(Claude, 미확정):** lsa+sroberta.
+- **결정(사용자, 2026-12-21):** 글 방법 = lsa+sroberta(RRF k=60). 정리 문서 `docs/ml_embedding_experiments.md`.
