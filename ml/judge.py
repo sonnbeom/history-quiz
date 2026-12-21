@@ -6,6 +6,9 @@ from load_data import load_figures
 from graph import score_with_bonus, search_names
 from lsa import build_matrix, cosine_rows, lsa
 from tfidf import build
+from embed import build as build_embed
+
+EMBED_MODELS = ("sroberta", "minilm", "bge", "bge_whole")
 
 SAME_PERIOD_GAP = 50  # 활동 기간이 겹치거나 이 햇수 안이면 같은 시기
 ROLE_SIMILAR = 2      # 역할 점수가 이 값 이상이면 "닮았다"
@@ -36,7 +39,12 @@ def pool(target, figs, top=10):
     ids, _, X = build_matrix(build())
     t = ids.index(target["id"])
     scores = {"gower": {o["id"]: score_with_bonus(target, o, names) for o in others}}
-    for method, table in (("bm25", cosine_rows(X)), ("lsa", cosine_rows(lsa(X, 25)[0]))):
+    tables = {"bm25": cosine_rows(X), "lsa": cosine_rows(lsa(X, 25)[0])}
+    for alias in EMBED_MODELS:   # 5단계: 본 시험에서 채점할 임베딩 방법도 후보를 낸다
+        eids, M = build_embed(alias)
+        assert eids == ids, "인물 순서가 다름"
+        tables[alias] = cosine_rows(M)
+    for method, table in tables.items():
         scores[method] = {o["id"]: table[t, ids.index(o["id"])] for o in others}
     return {m: sorted(s, key=s.get, reverse=True)[:top] for m, s in scores.items()}
 
