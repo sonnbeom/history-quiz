@@ -3,3 +3,4 @@ numpy==2.5.5
 sentence-transformers==6.3.0
 torch==2.15.0
 transformers==5.27.1
+# 체험용(vector_db.py만 씀, 앱에는 안 씀): faiss-cpu==1.16.1 chromadb==1.5.9
