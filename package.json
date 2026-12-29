@@ -2,12 +2,16 @@
   "name": "nwisio",
   "private": true,
   "type": "commonjs",
-  "workspaces": ["api", "web"],
+  "workspaces": [
+    "api",
+    "web"
+  ],
   "scripts": {
     "dev:api": "npm run dev -w api",
     "dev:web": "npm run dev -w web",
     "build": "npm run build -w web",
     "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
-    "test": "npm run test -w api"
+    "test": "npm run test -w api",
+    "deploy": "npm run typecheck && npm test && npm run build && wrangler deploy -c api/wrangler.jsonc"
   }
 }
