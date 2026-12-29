@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { GameState } from './api'
 import { download, makeCard } from './card'
-import { about, bestRank, dayText, kstToday, untilMidnight } from './format'
+import { about, bestRank, dayText, kstToday, shareText, untilMidnight } from './format'
 
 interface Props {
   state: GameState
@@ -26,14 +26,31 @@ export function Done({ state, full, busy, onToggleFull, onNext }: Props) {
 
   async function save() {
     setSaving(true)
-    setNote('이미지를 만드는 중입니다.')
+    setNote('그림을 그리는 중이오.')
     try {
       download(await makeCard(state, hide), `뉘시오_${state.date}.png`)
-      setNote('저장했습니다.')
+      setNote('그림을 간직하였소.')
     } catch {
-      setNote('이미지를 저장하지 못했습니다.')
+      setNote('그림을 간직하지 못하였소.')
     }
     setSaving(false)
+  }
+
+  /** 정답은 넣지 않는다. 공유 창이 없는 브라우저(PC, 일부 앱 안 화면)에서는 글을 복사한다. */
+  async function share() {
+    const text = shareText(state)
+    const url = location.origin
+    try {
+      if (navigator.share) return await navigator.share({ text, url })
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return // 사용자가 공유 창을 닫음
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`)
+      setNote('글을 베껴 두었소. 벗에게 붙여 넣어 보내시오.')
+    } catch {
+      setNote('소문을 내지 못하였소.')
+    }
   }
 
   return (
@@ -41,19 +58,20 @@ export function Done({ state, full, busy, onToggleFull, onNext }: Props) {
       <h2>{a.name}</h2>
       <p className="sub">{about(a)}</p>
       <dl>
-        <div><dt>{solved ? '맞힌 시도' : '낸 이름'}</dt><dd>{state.attempts.length}번{solved && '째'}</dd></div>
-        <div><dt>최고 순위</dt><dd>{bestRank(state)}</dd></div>
-        <div><dt>다음 문제{!over && '까지'}</dt><dd>{over ? '나왔소' : untilMidnight()}</dd></div>
+        <div><dt>{solved ? '알아본 때' : '댄 이름'}</dt><dd>{state.attempts.length}번{solved && '째'}</dd></div>
+        <div><dt>으뜸 서열</dt><dd>{bestRank(state)}</dd></div>
+        <div><dt>다음 인물{!over && '까지'}</dt><dd>{over ? '오셨소' : untilMidnight()}</dd></div>
       </dl>
       <ul>{a.achievements.map((t) => <li key={t}>{t}</li>)}</ul>
       <p className="src">
         출처: {a.sources.map((s, i) => <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></span>)}
       </p>
       <div className="under">
-        {over && <button className="go" onClick={onNext}>{dayText(kstToday())} 문제 풀기</button>}
-        <button className={over ? undefined : 'go'} disabled={busy} onClick={onToggleFull}>{full ? '낸 이름만 보기' : '전체 순위 보기'}</button>
-        <button disabled={saving} onClick={save}>이미지 저장</button>
-        <label className="ck"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />정답 숨기기</label>
+        {over && <button className="go" onClick={onNext}>{dayText(kstToday())} 인물 만나기</button>}
+        <button className={over ? undefined : 'go'} disabled={busy} onClick={onToggleFull}>{full ? '댄 이름만 보기' : '모든 서열 보기'}</button>
+        <button onClick={share}>소문내기</button>
+        <button disabled={saving} onClick={save}>그림 간직하기</button>
+        <label className="ck"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />그림에 정체 숨기기</label>
         <p role="status">{note}</p>
       </div>
     </section>

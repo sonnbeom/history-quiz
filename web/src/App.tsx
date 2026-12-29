@@ -36,13 +36,15 @@ function Scene({ state }: { state: api.GameState | null }) {
   )
 }
 
+const NTH = ['첫째', '둘째', '셋째', '넷째', '다섯째']
+
 function Hints({ state }: { state: api.GameState }) {
   return (
     <section className="leaf hints">
-      <h2>힌트</h2>
+      <h2>실마리</h2>
       <ol className="h">
-        {state.hints.map((h, i) => <li key={i}><b>힌트 {i + 1}</b>{h}</li>)}
-        {state.hints.length < 5 && <li className="shut"><b>힌트 {state.hints.length + 1}</b>한 번 더 틀리면 열립니다</li>}
+        {state.hints.map((h, i) => <li key={i}><b>{NTH[i]} 실마리</b>{h}</li>)}
+        {state.hints.length < 5 && <li className="shut"><b>{NTH[state.hints.length]} 실마리</b>한 번 더 틀리면 일러 주리다</li>}
       </ol>
     </section>
   )
@@ -87,7 +89,7 @@ export function App() {
     } catch (e) {
       const { status, message } = e as api.ApiError
       if (status === 409 || status === 400) await load()
-      setMessage(status === 0 || status >= 500 ? `${message} 다시 눌러 주세요.` : message)
+      setMessage(status === 0 || status >= 500 ? `${message} 다시 눌러 주시오.` : message)
       return false
     } finally {
       setBusy(false)
@@ -118,7 +120,7 @@ export function App() {
         <div className="wrap">
           <h1>뉘시오</h1>
           <p>{state && dayText(state.date)}</p>
-          <button aria-haspopup="dialog" onClick={() => rules.current?.showModal()}>규칙</button>
+          <button aria-haspopup="dialog" onClick={() => rules.current?.showModal()}>노는 법</button>
         </div>
       </header>
       <Scene state={state} />
@@ -126,12 +128,12 @@ export function App() {
         <div className="wrap">
           {error ? (
             <section className="leaf" role="alert">
-              <h2>문제를 불러오지 못했습니다</h2>
+              <h2>인물을 모셔 오지 못하였소</h2>
               <p>{error}</p>
-              <button className="go" onClick={load}>다시 시도</button>
+              <button className="go" onClick={load}>다시 청하기</button>
             </section>
           ) : !state ? (
-            <section className="leaf"><p role="status">문제를 불러오는 중입니다.</p></section>
+            <section className="leaf"><p role="status">인물을 모셔 오는 중이오.</p></section>
           ) : (
             <>
               {state.status === 'playing' ? (
@@ -153,19 +155,19 @@ export function App() {
         const outside = e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom
         if (e.target === e.currentTarget && outside) e.currentTarget.close()
       }}>
-        <h2 id="rt">이렇게 놉니다</h2>
+        <h2 id="rt">이렇게 노는 것이오</h2>
         <ul>
-          <li>매일 한국사 인물 한 명이 숨어 있습니다.</li>
-          <li>이름을 넣으면 정답과 얼마나 비슷한지 100점 만점으로 알려 줍니다.</li>
-          <li>틀릴 때마다 힌트가 하나씩 열립니다.</li>
-          <li>다섯 번 틀리면 정답을 볼 수 있습니다. 계속 도전해도 됩니다.</li>
+          <li>날마다 우리 역사 속 인물 한 사람이 정체를 숨기고 찾아오오.</li>
+          <li>이름을 대면 그 인물과 얼마나 닮았는지 100점 만점으로 일러 주오.</li>
+          <li>틀릴 때마다 실마리를 하나씩 내어 주오.</li>
+          <li>다섯 번 틀리면 정체를 물을 수 있소. 더 겨루어도 좋소.</li>
         </ul>
         <button className="go" onClick={() => rules.current?.close()}>알겠소</button>
       </dialog>
       <footer className="pad">
         <div className="wrap">
-          <p>한국교육과정평가원·국사편찬위원회와 관계없는 개인 서비스입니다.</p>
-          <p>인물 정보 출처: 한국민족문화대백과사전 등(정답 화면에 링크).</p>
+          <p>한국교육과정평가원·국사편찬위원회와 관계없이 한 개인이 만든 것이오.</p>
+          <p>인물 이야기의 출처는 한국민족문화대백과사전 등이며, 정체가 밝혀지면 함께 적어 두오.</p>
         </div>
       </footer>
     </>

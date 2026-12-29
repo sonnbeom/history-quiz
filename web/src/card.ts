@@ -16,11 +16,11 @@ export async function makeCard(state: GameState, hide: boolean): Promise<Blob> {
   const a = state.answer!
   const canvas = document.createElement('canvas')
   const x = canvas.getContext('2d')!
-  const result = state.status === 'solved' ? `${state.attempts.length}번째에 맞힘` : '정답 공개'
-  const bullets = hide ? ['오늘의 인물은 누구일까요?'] : a.achievements
+  const result = state.status === 'solved' ? `${state.attempts.length}번 만에 알아봄` : '못 알아봄'
+  const bullets = hide ? ['내가 누군지 아시겠소?'] : a.achievements
 
   // 한글 웹폰트는 글자 묶음별로 받아 오므로 쓸 글자를 미리 불러 둔다.
-  const used = [a.name, about(a), ...bullets, result, dayText(state.date), '뉘시오낸이름명최고순위없음?0123456789'].join('')
+  const used = [a.name, about(a), ...bullets, result, dayText(state.date), '뉘시오댄이름명으뜸서열위없음?0123456789'].join('')
   await Promise.all([`400 60px ${TITLE}`, `400 22px ${BODY}`, `700 40px ${BODY}`].map((f) => document.fonts.load(f, used))).catch(() => {})
   const img = new Image()
   img.src = hide ? SHADOW : portrait(a.id)
@@ -73,9 +73,9 @@ export async function makeCard(state: GameState, hide: boolean): Promise<Blob> {
   text(result, 340, 296, `700 38px ${BODY}`, RED)
 
   box(INK, 44, 334, W - 88, 2)
-  text('낸 이름', 44, 376, `400 20px ${BODY}`, SOFT)
+  text('댄 이름', 44, 376, `400 20px ${BODY}`, SOFT)
   text(`${state.attempts.length}명`, 122, 377, `700 27px ${BODY}`)
-  text('최고 순위', 340, 376, `400 20px ${BODY}`, SOFT)
+  text('으뜸 서열', 340, 376, `400 20px ${BODY}`, SOFT)
   text(bestRank(state), 436, 377, `700 27px ${BODY}`)
   box(INK, 44, 400, W - 88, 2)
 

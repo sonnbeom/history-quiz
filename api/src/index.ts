@@ -20,7 +20,7 @@ function player(c: Context<Env>) {
 }
 
 const fail = (c: Context<Env>, status: 400 | 403 | 409 | 503, error: string) => c.json({ error }, status)
-const NO_PUZZLE = '문제가 아직 준비되지 않았습니다.'
+const NO_PUZZLE = '아직 인물이 당도하지 않았소.'
 
 async function body(c: Context<Env>): Promise<Record<string, unknown>> {
   const b: unknown = await c.req.json().catch(() => null)
@@ -34,7 +34,7 @@ app.use(async (c, next) => {
 
 app.onError((e, c) => {
   console.error(e)
-  return c.json({ error: '서버에 문제가 생겼습니다.' }, 500)
+  return c.json({ error: '서버에 탈이 났소.' }, 500)
 })
 
 app.get('/today', async (c) => {
@@ -46,40 +46,40 @@ app.get('/today', async (c) => {
 
 app.post('/guess', async (c) => {
   const { date, figure_id } = await body(c)
-  if (!isOpenDate(date)) return fail(c, 400, '지난 문제입니다.')
-  if (!isFigure(figure_id)) return fail(c, 400, '인물 목록에 없는 이름입니다.')
+  if (!isOpenDate(date)) return fail(c, 400, '이미 지나간 인물이오.')
+  if (!isFigure(figure_id)) return fail(c, 400, '명부에 없는 이름이오.')
   const answer = await puzzleOf(c.env.DB, date)
   if (!answer) return fail(c, 503, NO_PUZZLE)
   const id = player(c)
   await saveAttempt(c.env.DB, id, date, figure_id, answer)
   const state = await loadState(c.env.DB, id, date, answer)
   // 이미 낸 인물이면 목록에 있으므로 그대로 돌려준다. 없으면 끝난 문제라 저장되지 않은 것이다.
-  if (!state.attempts.some((a) => a.figure_id === figure_id)) return fail(c, 409, '이미 끝난 문제입니다.')
+  if (!state.attempts.some((a) => a.figure_id === figure_id)) return fail(c, 409, '이미 끝난 놀이오.')
   return c.json(state)
 })
 
 app.post('/reveal', async (c) => {
   const { date } = await body(c)
-  if (!isOpenDate(date)) return fail(c, 400, '지난 문제입니다.')
+  if (!isOpenDate(date)) return fail(c, 400, '이미 지나간 인물이오.')
   const answer = await puzzleOf(c.env.DB, date)
   if (!answer) return fail(c, 503, NO_PUZZLE)
   const id = player(c)
   await giveUp(c.env.DB, id, date, answer)
   const state = await loadState(c.env.DB, id, date, answer)
-  if (state.status === 'playing') return fail(c, 403, '다섯 번 틀린 뒤에 볼 수 있습니다.')
+  if (state.status === 'playing') return fail(c, 403, '다섯 번 틀린 뒤에 물을 수 있소.')
   return c.json(state)
 })
 
 app.get('/ranking', async (c) => {
   const date = c.req.query('date')
-  if (!isOpenDate(date)) return fail(c, 400, '지난 문제입니다.')
+  if (!isOpenDate(date)) return fail(c, 400, '이미 지나간 인물이오.')
   const answer = await puzzleOf(c.env.DB, date)
   if (!answer) return fail(c, 503, NO_PUZZLE)
   const state = await loadState(c.env.DB, player(c), date, answer)
-  if (state.status === 'playing') return fail(c, 403, '문제를 끝낸 뒤에 볼 수 있습니다.')
+  if (state.status === 'playing') return fail(c, 403, '놀이를 끝낸 뒤에 볼 수 있소.')
   return c.json(rankAll(answer))
 })
 
-app.notFound((c) => c.json({ error: '없는 주소입니다.' }, 404))
+app.notFound((c) => c.json({ error: '없는 주소요.' }, 404))
 
 export default app

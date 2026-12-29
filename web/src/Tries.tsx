@@ -11,7 +11,7 @@ function Row({ item, no, fresh }: { item: Scored; no?: number; fresh?: boolean }
       <td>{no}</td>
       <td><div className="n"><img className="face" src={portrait(item.figure_id)} alt="" />{byId.get(item.figure_id)?.name}</div></td>
       <td>{item.score.toFixed(1)}</td>
-      <td><div className={`bar ${heat(rank)}`}><i style={{ width: `${width}%` }} /><span>{rank == null ? '정답!' : `${rank}위`}</span></div></td>
+      <td><div className={`bar ${heat(rank)}`}><i style={{ width: `${width}%` }} /><span>{rank == null ? '맞혔소!' : `${rank}위`}</span></div></td>
     </tr>
   )
 }
@@ -34,9 +34,9 @@ export function Tries({ state, all, busy, onReveal }: Props) {
 
   return (
     <section className="leaf" id="tries">
-      <h2>{all ? '전체 순위' : '낸 이름'}</h2>
+      <h2>{all ? '모든 서열' : '댄 이름'}</h2>
       <table>
-        <thead><tr><th>#</th><th>이름</th><th>유사도</th><th>순위</th></tr></thead>
+        <thead><tr><th>#</th><th>이름</th><th>닮음</th><th>서열</th></tr></thead>
         <tbody>
           {all ? (
             all.map((r) => <Row key={r.figure_id} item={r} no={no.get(r.figure_id)} fresh={no.has(r.figure_id)} />)
@@ -46,22 +46,22 @@ export function Tries({ state, all, busy, onReveal }: Props) {
               {rest.map((a) => <Row key={a.figure_id} item={a} no={a.no} />)}
             </>
           ) : (
-            <tr><td colSpan={4} className="empty">아직 낸 이름이 없습니다. 떠오르는 인물부터 넣어 보세요.</td></tr>
+            <tr><td colSpan={4} className="empty">아직 댄 이름이 없소. 떠오르는 인물부터 대어 보시오.</td></tr>
           )}
         </tbody>
       </table>
       {state.status === 'playing' && (
         <div className="under">
           {!state.can_reveal ? (
-            <p>{5 - attempts.length}번 더 틀리면 정답을 볼 수 있습니다.</p>
+            <p>{5 - attempts.length}번 더 틀리면 정체를 물을 수 있소.</p>
           ) : sure ? (
             <>
-              <p>정답을 보면 오늘 문제는 끝납니다.</p>
-              <button className="go" disabled={busy} onClick={onReveal}>정답 보기</button>
-              <button onClick={() => setAskedAt(-1)}>계속 풀기</button>
+              <p>정체를 들으면 오늘 놀이는 끝나오.</p>
+              <button className="go" disabled={busy} onClick={onReveal}>정체 듣기</button>
+              <button onClick={() => setAskedAt(-1)}>더 겨루기</button>
             </>
           ) : (
-            <button onClick={() => setAskedAt(attempts.length)}>정답 공개</button>
+            <button onClick={() => setAskedAt(attempts.length)}>정체 묻기</button>
           )}
         </div>
       )}

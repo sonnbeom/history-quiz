@@ -19,10 +19,10 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
       }),
     })
   } catch {
-    throw new ApiError('연결이 끊겼습니다.', 0)
+    throw new ApiError('통신이 끊겼소.', 0)
   }
   const data = await res.json().catch(() => null)
-  if (!res.ok || !data) throw new ApiError(data?.error ?? '서버에 문제가 생겼습니다.', res.status)
+  if (!res.ok || !data) throw new ApiError(data?.error ?? '서버에 탈이 났소.', res.status)
   return data as T
 }
 

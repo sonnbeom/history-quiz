@@ -39,8 +39,8 @@ export function GuessForm({ tried, busy, message, onGuess, onMessage }: Props) {
 
   async function send(f: Name | undefined) {
     if (busy || !text.trim()) return
-    if (!f) return onMessage('인물 목록에 없는 이름입니다. 시도로 세지 않습니다.')
-    if (tried.has(f.id)) return onMessage(`${f.name}: 이미 낸 이름입니다.`)
+    if (!f) return onMessage('명부에 없는 이름이오. 틀린 것으로 치지 않겠소.')
+    if (tried.has(f.id)) return onMessage(`${f.name}: 이미 댄 이름이오.`)
     setOpen(false)
     if (await onGuess(f)) setText('')
   }
@@ -63,15 +63,15 @@ export function GuessForm({ tried, busy, message, onGuess, onMessage }: Props) {
 
   return (
     <section className="leaf" id="ask">
-      <h2><label htmlFor="q">누구일까요?</label></h2>
+      <h2><label htmlFor="q">뉘신지 맞혀 보시오</label></h2>
       <form ref={form} onSubmit={submit} autoComplete="off">
         <div className="row">
           <input
-            id="q" placeholder="인물 이름" role="combobox" aria-autocomplete="list" aria-controls="list"
+            id="q" placeholder="이름을 대시오" role="combobox" aria-autocomplete="list" aria-controls="list"
             aria-expanded={shown} aria-activedescendant={shown ? `opt${cur}` : undefined}
             value={text} onChange={(e) => type(e.target.value)} onKeyDown={key}
           />
-          <button className="go" disabled={busy}>맞히기</button>
+          <button className="go" disabled={busy}>아뢰기</button>
         </div>
         <ul id="list" role="listbox" aria-label="인물" hidden={!shown}>
           {shown && hits.map((f, i) => (
@@ -80,7 +80,7 @@ export function GuessForm({ tried, busy, message, onGuess, onMessage }: Props) {
               onMouseDown={(e) => e.preventDefault()} onClick={() => void send(f)}
             >
               <img className="face" src={portrait(f.id)} alt="" />
-              <span>{f.name} <small>{tried.has(f.id) ? '이미 냈습니다' : f.aliases.join(', ')}</small></span>
+              <span>{f.name} <small>{tried.has(f.id) ? '이미 대었소' : f.aliases.join(', ')}</small></span>
             </li>
           ))}
         </ul>
