@@ -60,6 +60,8 @@ tr.new td{background:#fff3cf;border-bottom:2px solid var(--ink)}
 .bar span{position:relative;display:block;padding-left:8px;line-height:30px;font-weight:600;font-size:15px;white-space:nowrap}
 .under{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 .under p{margin:0;font-size:15px;color:var(--soft)}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.ck input{flex:none;width:22px;height:22px;min-height:0;accent-color:var(--red)}
 #done h2{font-size:42px;margin:0}
 #done .sub{margin:2px 0 14px;color:var(--soft)}
 dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;border-block:2px solid var(--ink);padding-block:12px}
@@ -105,7 +107,7 @@ let tries,state;
 const start=t=>{tries=t;state='play';$('q').value='';$('msg').textContent='';close();draw()};
 function rowHtml(f,n,cls=''){const ans=f===A,w=ans?100:Math.max(3,(119-f.rank)/118*100),h=ans||f.rank<=10?'hot':f.rank<=30?'mid':'';
  return `<tr class="${cls}"><td>${n}</td><td><div class="n"><img class="face" src="${pic(f.id)}" alt="">${esc(f.name)}</div></td><td>${f.s.toFixed(1)}</td><td><div class="bar ${h}"><i style="width:${w}%"></i><span>${ans?'정답!':f.rank+'위'}</span></div></td></tr>`}
-let full=false,sure=false;
+let full=false,sure=false,hide=true;
 function draw(){
  const wrong=tries.filter(t=>t!==A.id).length,last=tries[tries.length-1],lf=by[last],end=state!=='play';
  $('ask').hidden=end;$('done').hidden=!end;
@@ -118,20 +120,20 @@ function draw(){
  $('tb').innerHTML=full?[...F].sort((a,b)=>b.s-a.s).map(f=>rowHtml(f,tries.indexOf(f.id)+1||'',tries.includes(f.id)?'new':'')).join(''):top?rowHtml(top[0],top[1],'new')+rest.map(r=>rowHtml(...r)).join(''):'<tr><td colspan="4" style="width:auto;text-align:left;padding:18px 6px">아직 낸 이름이 없습니다. 떠오르는 인물부터 넣어 보세요.</td></tr>';
  $('under').innerHTML=end?'':wrong<5?`<p>${5-wrong}번 더 틀리면 정답을 볼 수 있습니다.</p>`:sure?'<p>정답을 보면 오늘 문제는 끝납니다.</p><button class="go" data-a="give">정답 보기</button><button data-a="no">계속 풀기</button>':'<button data-a="ask">정답 공개</button>';
  if(end){const best=Math.min(...tries.filter(t=>t!==A.id).map(t=>by[t].rank)),a=D.answer;
- $('done').innerHTML=`<h2>${esc(A.name)}</h2><p class="sub">${esc([...a.aliases,a.state,a.period].join(' · '))}</p><dl><div><dt>${state==='solved'?'맞힌 시도':'낸 이름'}</dt><dd>${tries.length}번${state==='solved'?'째':''}</dd></div><div><dt>최고 순위</dt><dd>${isFinite(best)?best+'위':'없음'}</dd></div><div><dt>다음 문제까지</dt><dd id="left"></dd></div></dl><ul>${a.achievements.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="src">출처: ${a.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(', ')}</p><div class="under"><button class="go" data-a="full">${full?'낸 이름만 보기':'전체 순위 보기'}</button><button data-a="save">이미지 저장</button><p id="cp" role="status"></p></div>`;tick()}
+ $('done').innerHTML=`<h2>${esc(A.name)}</h2><p class="sub">${esc([...a.aliases,a.state,a.period].join(' · '))}</p><dl><div><dt>${state==='solved'?'맞힌 시도':'낸 이름'}</dt><dd>${tries.length}번${state==='solved'?'째':''}</dd></div><div><dt>최고 순위</dt><dd>${isFinite(best)?best+'위':'없음'}</dd></div><div><dt>다음 문제까지</dt><dd id="left"></dd></div></dl><ul>${a.achievements.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="src">출처: ${a.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(', ')}</p><div class="under"><button class="go" data-a="full">${full?'낸 이름만 보기':'전체 순위 보기'}</button><button data-a="save">이미지 저장</button><label class="ck"><input type="checkbox" id="hide" ${hide?"checked":""}>정답 숨기기</label><p id="cp" role="status"></p></div>`;tick()}
 }
 // 정답 카드를 이미지로 만든다
 async function card(){const W=720,K=2,a=D.answer,c=document.createElement('canvas'),x=c.getContext('2d');
- const T='"Yeon Sung","Batang",serif',B='"IBM Plex Sans KR","Malgun Gothic",sans-serif',txt=[A.name,a.state,...a.aliases,...a.achievements].join('')+'뉘시오번째맞힌시도낸이름최고순위없음0123456789';
+ const T='"Yeon Sung","Batang",serif',B='"IBM Plex Sans KR","Malgun Gothic",sans-serif',txt=[A.name,a.state,...a.aliases,...a.achievements].join('')+'오늘의인물은누구일까요정답공개?뉘시오번째맞힌시도낸이름최고순위없음0123456789';
  await Promise.all([`400 60px ${T}`,`400 22px ${B}`,`700 40px ${B}`].map(f=>document.fonts.load(f,txt))).catch(()=>{});
- const im=new Image();im.src=pic(A.id);await im.decode();
+ const im=new Image();im.src=hide?SH:pic(A.id);await im.decode();
  const wrap=(t,w)=>{const o=[];let l='';for(const p of t.split(' ')){const n=l?l+' '+p:p;if(l&&x.measureText(n).width>w){o.push(l);l=p}else l=n}o.push(l);return o};
- x.font=`400 22px ${B}`;const lines=a.achievements.map(t=>wrap(t,W-136)),H=446+lines.flat().length*33+lines.length*8+74;
+ x.font=`400 22px ${B}`;const lines=(hide?['오늘의 인물은 누구일까요?']:a.achievements).map(t=>wrap(t,W-136)),H=446+lines.flat().length*33+lines.length*8+74;
  c.width=W*K;c.height=H*K;x.scale(K,K);x.textBaseline='alphabetic';
  const t=(s,X,Y,f,k='#1b1d24',al='left')=>{x.font=f;x.fillStyle=k;x.textAlign=al;x.fillText(s,X,Y)},box=(k,...q)=>{x.fillStyle=k;x.fillRect(...q)};
  box('#1b1d24',0,0,W,H);box('#f8f6ee',6,6,W-12,H-12);x.strokeStyle='#1b1d24';x.lineWidth=2;x.strokeRect(15,15,W-30,H-30);
  box('#2e568e',44,44,264,264);x.imageSmoothingEnabled=false;x.drawImage(im,48,48,256,256);x.lineWidth=4;x.strokeRect(44,44,264,264);
- t(A.name,340,122,`400 ${A.name.length>6?44:64}px ${T}`);x.font=`400 21px ${B}`;let y=164;for(const l of wrap([...a.aliases,a.state,a.period].join(' · '),W-384).slice(0,3)){t(l,340,y,`400 21px ${B}`,'#565b68');y+=30}
+ t(hide?'???':A.name,340,122,`400 ${!hide&&A.name.length>6?44:64}px ${T}`);x.font=`400 21px ${B}`;let y=164;for(const l of hide?[]:wrap([...a.aliases,a.state,a.period].join(' · '),W-384).slice(0,3)){t(l,340,y,`400 21px ${B}`,'#565b68');y+=30}
  t(state==='solved'?`${tries.length}번째에 맞힘`:'정답 공개',340,296,`700 38px ${B}`,'#c8321f');
  const bs=Math.min(...tries.filter(i=>i!==A.id).map(i=>by[i].rank));
  box('#1b1d24',44,334,W-88,2);t('낸 이름',44,376,`400 20px ${B}`,'#565b68');t(`${tries.length}명`,122,377,`700 27px ${B}`);t('최고 순위',340,376,`400 20px ${B}`,'#565b68');t(isFinite(bs)?bs+'위':'없음',436,377,`700 27px ${B}`);box('#1b1d24',44,400,W-88,2);
@@ -147,6 +149,7 @@ async function save(btn){btn.disabled=true;$('cp').textContent='이미지를 만
  btn.disabled=false;if($('cp'))$('cp').textContent=m}
 function tick(){const e=$('left');if(!e)return;const m=1440-Math.floor((Date.now()/6e4+540)%1440);e.textContent=`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`}
 setInterval(tick,15000);
+document.addEventListener('change',e=>{if(e.target.id==='hide')hide=e.target.checked});
 document.addEventListener('click',async e=>{const a=e.target.dataset?.a;if(!a){if(!e.target.closest?.('#f'))close();return}
  if(a==='save'){save(e.target);return}
  if(a==='ask')sure=true;if(a==='no')sure=false;if(a==='give')state='gave_up';if(a==='full')full=!full;draw()});
