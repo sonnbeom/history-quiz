@@ -59,7 +59,7 @@ export function Done({ state, full, busy, onToggleFull, onNext }: Props) {
       <p className="sub">{about(a)}</p>
       <dl>
         <div><dt>{solved ? '알아본 때' : '댄 이름'}</dt><dd>{state.attempts.length}번{solved && '째'}</dd></div>
-        <div><dt>으뜸 서열</dt><dd>{bestRank(state)}</dd></div>
+        <div><dt>으뜸 순위</dt><dd>{bestRank(state)}</dd></div>
         <div><dt>다음 인물{!over && '까지'}</dt><dd>{over ? '오셨소' : untilMidnight()}</dd></div>
       </dl>
       <ul>{a.achievements.map((t) => <li key={t}>{t}</li>)}</ul>
@@ -68,7 +68,7 @@ export function Done({ state, full, busy, onToggleFull, onNext }: Props) {
       </p>
       <div className="under">
         {over && <button className="go" onClick={onNext}>{dayText(kstToday())} 인물 만나기</button>}
-        <button className={over ? undefined : 'go'} disabled={busy} onClick={onToggleFull}>{full ? '댄 이름만 보기' : '모든 서열 보기'}</button>
+        <button className={over ? undefined : 'go'} disabled={busy} onClick={onToggleFull}>{full ? '댄 이름만 보기' : '모든 순위 보기'}</button>
         <button onClick={share}>소문내기</button>
         <button disabled={saving} onClick={save}>그림 간직하기</button>
         <label className="ck"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />그림에 정체 숨기기</label>

@@ -34,9 +34,9 @@ export function Tries({ state, all, busy, onReveal }: Props) {
 
   return (
     <section className="leaf" id="tries">
-      <h2>{all ? '모든 서열' : '댄 이름'}</h2>
+      <h2>{all ? '모든 순위' : '댄 이름'}</h2>
       <table>
-        <thead><tr><th>#</th><th>이름</th><th>닮음</th><th>서열</th></tr></thead>
+        <thead><tr><th>#</th><th>이름</th><th>닮음</th><th>순위</th></tr></thead>
         <tbody>
           {all ? (
             all.map((r) => <Row key={r.figure_id} item={r} no={no.get(r.figure_id)} fresh={no.has(r.figure_id)} />)
