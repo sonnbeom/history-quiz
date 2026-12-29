@@ -26,8 +26,11 @@
 - 1단계는 DB 없이 시작해도 되지만, 회원·닉네임·로그를 넣을 예정이라 D1은 일찍 붙인다.
 - 탈락한 대안: GitHub Pages(서버 없음), Firebase(함수 유료), Render 등의 Python 서버(무료는 잠듦).
 
+- **도메인(2026-12-29):** 무료 `workers.dev` 주소로 시작한다. 나중에 가비아 등에서 사서 붙일 수 있다(네임서버를 Cloudflare로 바꿔야 함).
+- **정답 순서 백업(2026-12-29):** 사용자 PC의 gitignore된 파일에 둔다. 공개 저장소에는 올리지 않는다. 한계: PC가 고장 나면 백업도 사라진다.
+
 ## 기술 스택
-- 프론트: TypeScript (Vite + React 또는 Svelte).
+- 프론트: TypeScript, Vite + React (2026-12-29 결정. 사용자는 TypeScript면 상관없다고 했고, 자료가 많은 React를 Claude가 골랐다. 버린 대안: Svelte).
 - 백엔드: TypeScript, Cloudflare Workers + Hono, D1(SQL 직접 또는 Drizzle).
 - ml: Python (로컬 오프라인).
 - 폴더 계획: `web/` `api/` `ml/` `content/`(기존).

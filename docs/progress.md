@@ -31,7 +31,7 @@
 - 인물 도트 이미지: 1차 35명 + 2차 8명 + 의천, 총 44명 완료(`assets/portraits/`). 2026-12-01 사용자 결정으로 이미지 작업은 여기서 멈춘다(나머지 75명은 보류). 진행표·규칙은 `img-prompt/README.md`.
 - **ml 완료(2026-12-29)**: 최종 점수표 `ml/scores.json`. 서비스 시퀀스 결정 완료(2026-12-29, `docs/service_sequence.md`). 수집 데이터·화면(UI 시안) 확정(2026-12-29, `docs/screen_data.md`). 서비스 이름은 **뉘시오**.
 - **다음 할 일: 도트 이미지 1순위 18명**(`img-prompt/todo.md`). 앞 10명 프롬프트는 작성함(`img-prompt/batch8_copy.md`, 이미지 대기). Claude가 프롬프트를 쓰고(형식은 `img-prompt/README.md`와 기존 batch 파일) 사용자가 이미지를 만든다. 만드는 동안 Claude는 구현(`docs/app_design.md` 순서 4번)을 시작할 수 있다. 이미지 작업 중지 결정(아래)은 이것으로 풀린다.
-- 구현은 Claude가 다 한다. 이력서에 쓸 만한 비중 있는 문제만 먼저 사용자와 토의한다. 구현 전에 정할 것: 프론트 React/Svelte, 도메인, 정답 순서 백업 위치.
+- 구현은 Claude가 다 한다. 이력서에 쓸 만한 비중 있는 문제만 먼저 사용자와 토의한다. 구현 전에 정할 것은 모두 정했다(React, `workers.dev`로 시작, 정답 순서는 사용자 PC. `docs/app_design.md`).
 - 앱 개발(ml만 코드 있음). 구조·스택·순서는 `docs/app_design.md`(2026-12-02 결정). 순서: ml(유사도, 사용자와 함께 설계) → 서비스 시퀀스 → 데이터·화면 → 프론트·백 구현. 지킬 점은 `docs/final_summary.md` 5·6절. ml 단계표는 `docs/ml_roadmap.md`(체크박스로 진행 표시). ml 기록은 `docs/ml_roadmap.md` "현재 위치".
 - 지난 단계별 기록·TODO는 `docs/progress_archive.md`(Grep으로만 찾기).
 - 환경: node는 PATH에 있음(2026-12-01 확인).
