@@ -12,6 +12,9 @@
     "build": "npm run build -w web",
     "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
     "test": "npm run test -w api",
-    "deploy": "npm run typecheck && npm test && npm run build && wrangler deploy -c api/wrangler.jsonc"
+    "deploy": "npm run typecheck && npm test && npm run build && node tools/build_pages.js && wrangler pages deploy --cwd pages --branch master"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
