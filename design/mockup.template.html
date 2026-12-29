@@ -71,20 +71,22 @@ footer{background:var(--deep);color:#d5def0;font-size:14px;padding-block:22px}
 footer p{margin:0 0 4px}
 .note{color:#fff;margin-top:12px}
 .note button{background:none;color:#fff;border-color:#7f95bf;margin-left:6px}
-#rules{margin:0;grid-column:1/-1}
-#rules p{margin:0 0 6px}
+#rules{margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink);padding:28px}
+#rules::backdrop{background:rgb(10 20 42/.72)}
+#rules ul{margin:0 0 20px;padding-left:20px;word-break:keep-all}#rules li{margin-bottom:8px}#rules li::marker{color:var(--red)}
+#ok{width:100%}
 </style>
-<header class="pad"><div class="wrap"><h1>뉘시오</h1><p id="day"></p><button id="help" aria-expanded="false" aria-controls="rules">규칙</button></div></header>
+<header class="pad"><div class="wrap"><h1>뉘시오</h1><p id="day"></p><button id="help" aria-haspopup="dialog">규칙</button></div></header>
 <div class="scene"><canvas id="bg" aria-hidden="true"></canvas><img class="who" id="who" alt="오늘의 인물 그림자"><div class="say" id="say" aria-live="polite"></div></div>
 <div class="dan"></div>
 <main class="pad"><div class="wrap">
-<section class="leaf" id="rules" hidden><h2>이렇게 놉니다</h2><p>매일 한국사 인물 한 명이 숨어 있습니다. 이름을 넣으면 정답과 얼마나 비슷한지 100점 만점으로 알려 줍니다.</p><p>틀릴 때마다 힌트가 하나씩 열립니다. 다섯 번 틀리면 정답을 볼 수 있고, 계속 도전해도 됩니다.</p></section>
 <section class="leaf" id="ask"><h2><label for="q">누구일까요?</label></h2>
 <form id="f" autocomplete="off"><div class="row"><input id="q" placeholder="인물 이름" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list"><button class="go">맞히기</button></div><ul id="list" role="listbox" hidden></ul></form><p id="msg" role="status"></p></section>
 <section class="leaf" id="done" hidden></section>
 <section class="leaf hints"><h2>힌트</h2><ol class="h" id="hints"></ol></section>
 <section class="leaf" id="tries"><h2 id="tt">낸 이름</h2><table><thead><tr><th>#</th><th>이름</th><th>유사도</th><th>순위</th></tr></thead><tbody id="tb"></tbody></table><div class="under" id="under"></div></section>
 </div></main>
+<dialog class="leaf" id="rules" aria-labelledby="rt"><h2 id="rt">이렇게 놉니다</h2><ul><li>매일 한국사 인물 한 명이 숨어 있습니다.</li><li>이름을 넣으면 정답과 얼마나 비슷한지 100점 만점으로 알려 줍니다.</li><li>틀릴 때마다 힌트가 하나씩 열립니다.</li><li>다섯 번 틀리면 정답을 볼 수 있습니다. 계속 도전해도 됩니다.</li></ul><button class="go" id="ok">알겠소</button></dialog>
 <footer class="pad"><div class="wrap"><p>한국교육과정평가원·국사편찬위원회와 관계없는 개인 서비스입니다.</p><p>인물 정보 출처: 한국민족문화대백과사전 등(정답 화면에 링크).</p><p class="note">화면 시안입니다. 시도 두 개는 예시로 넣었고, 정답은 세조입니다.<button id="reset">처음부터</button></p></div></footer>
 <script>{
 const D=/*DATA*/null;
@@ -164,7 +166,7 @@ $('list').addEventListener('mousedown',e=>e.preventDefault());
 $('list').addEventListener('click',e=>{const l=e.target.closest('li');if(l)guess(hits[l.dataset.i])});
 $('f').addEventListener('submit',e=>{e.preventDefault();const v=$('q').value.replace(/\s/g,'');if(!v)return;
  const ex=F.find(f=>[f.name,...f.al].some(n=>n.replace(/\s/g,'')===v));const f=!$('list').hidden&&cur>=0?hits[cur]:ex;if(f)guess(f);else $('msg').textContent='인물 목록에 없는 이름입니다. 시도로 세지 않습니다.'});
-$('help').onclick=()=>{const r=$('rules');r.hidden=!r.hidden;$('help').setAttribute('aria-expanded',!r.hidden)};
+$('help').onclick=()=>$('rules').showModal();$('ok').onclick=()=>$('rules').close();$('rules').onclick=e=>{if(e.target===$('rules')){const b=$('rules').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('rules').close()}};
 $('reset').onclick=()=>{full=sure=false;start([]);scrollTo(0,0)};
 $('day').textContent=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Seoul'}).format(new Date());
 // 도트 일월오봉도
