@@ -26,14 +26,14 @@
 - 1단계는 DB 없이 시작해도 되지만, 회원·닉네임·로그를 넣을 예정이라 D1은 일찍 붙인다.
 - 탈락한 대안: GitHub Pages(서버 없음), Firebase(함수 유료), Render 등의 Python 서버(무료는 잠듦).
 
-- **도메인(2026-12-29):** 무료 `workers.dev` 주소로 시작한다. 나중에 가비아 등에서 사서 붙일 수 있다(네임서버를 Cloudflare로 바꿔야 함).
+- **주소(2026-12-29):** `nwisio.pages.dev`. 처음에는 Workers에 올렸는데 주소가 `nwisio.nwisio.workers.dev`로 이름이 두 번 들어가서 Pages로 옮겼다(`pages/`, `tools/build_pages.js`). 무료이고 DB와 API 코드는 같다. 한계: Cloudflare는 새 프로젝트에 Workers를 권하므로 도메인을 사면 Workers로 돌아가는 것도 검토한다. 도메인은 가비아 등에서 사서 붙일 수 있다.
 - **정답 순서 백업(2026-12-29):** 사용자 PC의 gitignore된 파일에 둔다. 공개 저장소에는 올리지 않는다. 한계: PC가 고장 나면 백업도 사라진다.
 
 ## 기술 스택
 - 프론트: TypeScript, Vite + React (2026-12-29 결정. 사용자는 TypeScript면 상관없다고 했고, 자료가 많은 React를 Claude가 골랐다. 버린 대안: Svelte).
 - 백엔드: TypeScript, Cloudflare Workers + Hono, D1(SQL 직접 또는 Drizzle).
 - ml: Python (로컬 오프라인).
-- 폴더: `web/` `api/`(npm workspaces) `ml/` `content/`. 배포는 Workers 하나에 정적 파일까지 올린다(`api/wrangler.jsonc`).
+- 폴더: `web/` `api/`(npm workspaces) `ml/` `content/`. 배포는 `pages/wrangler.jsonc`, 로컬 실행과 D1 명령은 `api/wrangler.jsonc`.
 - **실행:** `npm run build` 뒤 `npm run dev:api` → http://localhost:8787. 화면을 고칠 때는 `npm run dev:web`을 같이 켠다. 검사는 `npm test`, `npm run typecheck`.
 - **로컬 DB 준비:** `npm run migrate:local -w api`, 정답은 `node tools/make_puzzles.js 시작일 private/dev_puzzle.sql` 뒤 api 폴더에서 `npx wrangler d1 execute DB --local --file ../private/dev_puzzle.sql`.
 - **시도 저장(2026-12-29):** 번호 매기기와 "끝난 문제인가" 검사를 INSERT 한 문장 안에서 한다. 먼저 읽고 나중에 쓰면 두 번 눌렀을 때 번호가 겹치거나 끝난 문제에 시도가 붙을 수 있다.
