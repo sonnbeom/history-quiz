@@ -29,7 +29,7 @@ beforeEach(() => {
 function client() {
   let cookie = ''
   const call = async (path: string, body?: unknown) => {
-    const res = await app.request('/api' + path, {
+    const res = await app.request('https://localhost/api' + path, {
       headers: { cookie, 'content-type': 'application/json' },
       ...(body !== undefined && { method: 'POST', body: JSON.stringify(body) }),
     }, env)

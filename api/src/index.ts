@@ -14,8 +14,9 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 function player(c: Context<Env>) {
   const old = getCookie(c, COOKIE)
   const id = old && UUID.test(old) ? old : crypto.randomUUID()
+  // secure는 https에서만 켠다. 같은 와이파이의 휴대폰은 http로 연습판에 붙는다.
   // 올 때마다 기한을 늘린다(브라우저 상한이 400일).
-  setCookie(c, COOKIE, id, { path: '/', httpOnly: true, secure: true, sameSite: 'Lax', maxAge: 400 * 86_400 })
+  setCookie(c, COOKIE, id, { path: '/', httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite: 'Lax', maxAge: 400 * 86_400 })
   return id
 }
 
