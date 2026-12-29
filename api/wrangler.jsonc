@@ -5,7 +5,7 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "../web/dist", "run_worker_first": ["/api/*"] },
   "d1_databases": [
-    // 배포할 때 `wrangler d1 create nwisio`로 만든 id로 바꾼다. 로컬에서는 아무 값이나 된다.
-    { "binding": "DB", "database_name": "nwisio", "database_id": "local", "migrations_dir": "migrations" }
+    // id는 비밀이 아니다. 계정 로그인이 있어야 쓸 수 있다.
+    { "binding": "DB", "database_name": "nwisio", "database_id": "7550bbe8-bb64-46ba-91bc-6699b41b56ab", "migrations_dir": "migrations" }
   ]
 }
