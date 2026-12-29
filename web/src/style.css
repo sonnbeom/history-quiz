@@ -1,0 +1,75 @@
+:root{color-scheme:light;--night:#17305a;--deep:#0f2142;--paper:#f8f6ee;--ink:#1b1d24;--soft:#565b68;--line:#cfcbbb;--red:#c8321f;--gold:#e9b12f;--jade:#2c7a62;--blue:#2c5fa3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin-inline:auto}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{color:#fff;background:var(--deep)}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+h1{font:400 38px/1 "Yeon Sung","Batang",serif;margin:0}
+header p{margin:0;flex:1;color:#d5def0;font-size:15px}
+button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{background:#fff}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button.go:hover{background:#a92716}
+header button{background:none;color:#fff;border-color:#7f95bf}
+header button:hover{background:#26447a}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scene{position:relative;height:270px;overflow:hidden;background:#24477c}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.who{position:absolute;left:50%;bottom:6px;width:192px;height:192px;margin-left:-96px;image-rendering:pixelated}
+.say{position:absolute;left:calc(50% + 62px);top:34px;background:#fff;border:3px solid var(--ink);padding:5px 11px;font:400 21px/1.25 "Yeon Sung","Batang",serif;max-width:min(230px,calc(50vw - 72px));word-break:keep-all}
+@media(max-width:620px){.say{top:10px}}
+.dan{height:15px;background:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 21px,var(--jade) 21px 39px,#fff 39px 42px,var(--gold) 42px 60px,#fff 60px 63px,var(--blue) 63px 81px,#fff 81px 84px);border-block:3px solid var(--ink)}
+main{padding-block:22px 40px}
+main .wrap{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main .wrap{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}.hints{grid-column:2;grid-row:1/span 3}}
+.leaf{background:var(--paper);border:4px solid var(--ink);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--ink);padding:20px}
+h2{font:400 27px/1.15 "Yeon Sung","Batang",serif;margin:0 0 10px}
+form{position:relative}
+.row{display:flex;gap:8px}
+input{flex:1;font-family:inherit;font-size:16px;min-height:50px;padding:0 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+.row button{min-height:50px}
+#list{position:absolute;z-index:5;left:0;right:0;top:54px;margin:0;padding:0;list-style:none;background:#fff;border:2px solid var(--ink);max-height:304px;overflow:auto}
+#list li{display:flex;align-items:center;gap:10px;min-height:50px;padding:2px 12px;cursor:pointer}
+#list li[aria-selected=true]{background:#dfe8f6}
+#list li[aria-disabled=true]{opacity:.5;cursor:default}
+#list small{color:var(--soft);font-size:14px}
+#msg{margin:8px 0 0;min-height:24px;font-size:15px;color:var(--soft)}
+.face{width:64px;height:64px;image-rendering:pixelated;flex:none;display:block}
+ol.h{margin:0;padding:0;list-style:none}
+ol.h li{padding:11px 0;border-top:1px solid var(--line);word-break:keep-all}
+ol.h li:first-child{border:0;padding-top:0}
+ol.h b{display:block;font-size:14px;color:var(--red)}
+ol.h .shut,ol.h .shut b{color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:14px;text-align:left;color:var(--soft);font-weight:600;padding:4px 6px;border-bottom:2px solid var(--ink)}
+td{padding:3px 6px;border-bottom:1px solid var(--line)}
+th:nth-child(1),td:nth-child(1){width:34px}
+th:nth-child(3),td:nth-child(3){width:70px;text-align:right}
+th:nth-child(4),td:nth-child(4){width:31%;padding-left:12px}
+td .n{display:flex;align-items:center;gap:8px;font-weight:600;word-break:keep-all}
+tr.new td{background:#fff3cf;border-bottom:2px solid var(--ink)}
+.bar{position:relative;height:30px;background:#e4e1d3}
+.bar i{position:absolute;inset:0 auto 0 0;background:#a9c1e2}
+.bar.mid i{background:#f0c95f}.bar.hot i{background:#f0927f}
+.bar span{position:relative;display:block;padding-left:8px;line-height:30px;font-weight:600;font-size:15px;white-space:nowrap}
+.under{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.under p{margin:0;font-size:15px;color:var(--soft)}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.ck input{flex:none;width:22px;height:22px;min-height:0;accent-color:var(--red)}
+#done h2{font-size:42px;margin:0}
+#done .sub{margin:2px 0 14px;color:var(--soft)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;border-block:2px solid var(--ink);padding-block:12px}
+dt{font-size:14px;color:var(--soft)}dd{margin:0;font-size:27px;font-weight:700;line-height:1.2}
+#done ul{padding-left:20px;margin:0 0 14px;word-break:keep-all}
+#done a{color:var(--blue)}
+.src{font-size:14px;color:var(--soft)}
+footer{background:var(--deep);color:#d5def0;font-size:14px;padding-block:22px}
+footer p{margin:0 0 4px}
+#rules{margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink);padding:28px}
+#rules::backdrop{background:rgb(10 20 42/.72)}
+#rules ul{margin:0 0 20px;padding-left:20px;word-break:keep-all}#rules li{margin-bottom:8px}#rules li::marker{color:var(--red)}
+#rules .go{width:100%}
+button:disabled{opacity:.6;cursor:default}
+[hidden]{display:none!important}
+td.empty{width:auto!important;text-align:left;padding:18px 6px}

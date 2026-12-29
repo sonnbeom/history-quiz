@@ -33,7 +33,11 @@
 - 프론트: TypeScript, Vite + React (2026-12-29 결정. 사용자는 TypeScript면 상관없다고 했고, 자료가 많은 React를 Claude가 골랐다. 버린 대안: Svelte).
 - 백엔드: TypeScript, Cloudflare Workers + Hono, D1(SQL 직접 또는 Drizzle).
 - ml: Python (로컬 오프라인).
-- 폴더 계획: `web/` `api/` `ml/` `content/`(기존).
+- 폴더: `web/` `api/`(npm workspaces) `ml/` `content/`. 배포는 Workers 하나에 정적 파일까지 올린다(`api/wrangler.jsonc`).
+- **실행:** `npm run build` 뒤 `npm run dev:api` → http://localhost:8787. 화면을 고칠 때는 `npm run dev:web`을 같이 켠다. 검사는 `npm test`, `npm run typecheck`.
+- **로컬 DB 준비:** `npm run migrate:local -w api`, 정답은 `node tools/make_puzzles.js 시작일 private/dev_puzzle.sql` 뒤 api 폴더에서 `npx wrangler d1 execute DB --local --file ../private/dev_puzzle.sql`.
+- **시도 저장(2026-12-29):** 번호 매기기와 "끝난 문제인가" 검사를 INSERT 한 문장 안에서 한다. 먼저 읽고 나중에 쓰면 두 번 눌렀을 때 번호가 겹치거나 끝난 문제에 시도가 붙을 수 있다.
+- **업적의 편집 메모:** `figures.json` 업적에 섞인 "활동 시기는 …로 잡았다" 문장은 API에서 걸러 화면에 내보내지 않는다. 데이터는 그대로 둔다.
 
 ## 작업 순서 (사용자 결정)
 1. **ml**: 유사도 설계·점수표 (사용자와 함께, 1·2단계 방법은 같이 설계)

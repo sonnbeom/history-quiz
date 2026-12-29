@@ -1,0 +1,173 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import * as api from './api'
+import { Done } from './Done'
+import { byId, portrait, SHADOW, type Name } from './figures'
+import { dayText, heat } from './format'
+import { GuessForm } from './GuessForm'
+import { paintBg } from './ilwolobongdo'
+import { Tries } from './Tries'
+
+function speech(state: api.GameState | null) {
+  if (state?.status === 'solved') return '나를 알아보는구려!'
+  if (state?.status === 'gave_up') return `나는 ${state.answer!.name}라오.`
+  const last = state?.attempts.at(-1)
+  if (!last) return '내가 누군지 아시겠소?'
+  return { hot: '거의 다 왔소!', mid: '제법 가깝소.', '': '한참 멀었소.' }[heat(last.rank)]
+}
+
+function Scene({ state }: { state: api.GameState | null }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const cv = canvas.current!
+    const ro = new ResizeObserver(() => paintBg(cv))
+    ro.observe(cv)
+    return () => ro.disconnect()
+  }, [])
+  const a = state?.answer
+  return (
+    <>
+      <div className="scene">
+        <canvas ref={canvas} aria-hidden="true" />
+        <img className="who" src={a ? portrait(a.id) : SHADOW} alt={a ? a.name : '오늘의 인물 그림자'} />
+        <div className="say" aria-live="polite">{speech(state)}</div>
+      </div>
+      <div className="dan" />
+    </>
+  )
+}
+
+function Hints({ state }: { state: api.GameState }) {
+  return (
+    <section className="leaf hints">
+      <h2>힌트</h2>
+      <ol className="h">
+        {state.hints.map((h, i) => <li key={i}><b>힌트 {i + 1}</b>{h}</li>)}
+        {state.hints.length < 5 && <li className="shut"><b>힌트 {state.hints.length + 1}</b>한 번 더 틀리면 열립니다</li>}
+      </ol>
+    </section>
+  )
+}
+
+export function App() {
+  const [state, setState] = useState<api.GameState | null>(null)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [all, setAll] = useState<api.Scored[] | null>(null)
+  const [full, setFull] = useState(false)
+  const rules = useRef<HTMLDialogElement>(null)
+
+  const load = useCallback(async () => {
+    setError('')
+    try {
+      setState(await api.today())
+      setAll(null)
+      setFull(false)
+      setMessage('')
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }, [])
+  useEffect(() => void load(), [load])
+
+  /** 서버에 보내고 받은 상태로 바꾼다. 다른 탭에서 이미 끝냈거나(409) 이틀 지난 문제(400)면 새로 받는다. */
+  async function act(run: () => Promise<api.GameState>, done: (s: api.GameState) => void) {
+    if (busy) return false
+    setBusy(true)
+    setMessage('')
+    try {
+      const next = await run()
+      setState(next)
+      done(next)
+      if (next.status !== 'playing') {
+        const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
+        scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
+      }
+      return true
+    } catch (e) {
+      const { status, message } = e as api.ApiError
+      if (status === 409 || status === 400) await load()
+      setMessage(status === 0 || status >= 500 ? `${message} 다시 눌러 주세요.` : message)
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const guess = (f: Name) =>
+    act(() => api.guess(state!.date, f.id), (s) => {
+      const a = s.attempts.find((t) => t.figure_id === f.id)
+      if (a?.rank != null) setMessage(`${f.name}: ${a.score.toFixed(1)}점, ${a.rank}위`)
+    })
+
+  async function toggleFull() {
+    if (full || all) return setFull(!full)
+    setBusy(true)
+    try {
+      setAll(await api.ranking(state!.date))
+      setFull(true)
+    } catch (e) {
+      setMessage((e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <header className="pad">
+        <div className="wrap">
+          <h1>뉘시오</h1>
+          <p>{state && dayText(state.date)}</p>
+          <button aria-haspopup="dialog" onClick={() => rules.current?.showModal()}>규칙</button>
+        </div>
+      </header>
+      <Scene state={state} />
+      <main className="pad">
+        <div className="wrap">
+          {error ? (
+            <section className="leaf" role="alert">
+              <h2>문제를 불러오지 못했습니다</h2>
+              <p>{error}</p>
+              <button className="go" onClick={load}>다시 시도</button>
+            </section>
+          ) : !state ? (
+            <section className="leaf"><p role="status">문제를 불러오는 중입니다.</p></section>
+          ) : (
+            <>
+              {state.status === 'playing' ? (
+                <GuessForm
+                  tried={new Set(state.attempts.map((a) => a.figure_id).filter((id) => byId.has(id)))}
+                  busy={busy} message={message} onGuess={guess} onMessage={setMessage}
+                />
+              ) : (
+                <Done key={state.date} state={state} full={full} busy={busy} onToggleFull={toggleFull} onNext={load} />
+              )}
+              <Hints state={state} />
+              <Tries state={state} all={full ? all : null} busy={busy} onReveal={() => void act(() => api.reveal(state.date), () => {})} />
+            </>
+          )}
+        </div>
+      </main>
+      <dialog className="leaf" id="rules" ref={rules} aria-labelledby="rt" onClick={(e) => {
+        const b = e.currentTarget.getBoundingClientRect()
+        const outside = e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom
+        if (e.target === e.currentTarget && outside) e.currentTarget.close()
+      }}>
+        <h2 id="rt">이렇게 놉니다</h2>
+        <ul>
+          <li>매일 한국사 인물 한 명이 숨어 있습니다.</li>
+          <li>이름을 넣으면 정답과 얼마나 비슷한지 100점 만점으로 알려 줍니다.</li>
+          <li>틀릴 때마다 힌트가 하나씩 열립니다.</li>
+          <li>다섯 번 틀리면 정답을 볼 수 있습니다. 계속 도전해도 됩니다.</li>
+        </ul>
+        <button className="go" onClick={() => rules.current?.close()}>알겠소</button>
+      </dialog>
+      <footer className="pad">
+        <div className="wrap">
+          <p>한국교육과정평가원·국사편찬위원회와 관계없는 개인 서비스입니다.</p>
+          <p>인물 정보 출처: 한국민족문화대백과사전 등(정답 화면에 링크).</p>
+        </div>
+      </footer>
+    </>
+  )
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "nwisio",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "../web/dist", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    // 배포할 때 `wrangler d1 create nwisio`로 만든 id로 바꾼다. 로컬에서는 아무 값이나 된다.
+    { "binding": "DB", "database_name": "nwisio", "database_id": "local", "migrations_dir": "migrations" }
+  ]
+}

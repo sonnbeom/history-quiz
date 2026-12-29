@@ -58,10 +58,12 @@ sequenceDiagram
 응답: `date`, `status`(`playing`·`solved`·`gave_up`), `attempts`(번호·인물 id·점수·순위), `hints`(열린 것만), `can_reveal`. 끝난 문제면 `answer`도 준다.
 
 ### POST /api/guess
-요청: `date`, `figure_id`. 응답: `attempt`(번호·점수·순위), `status`, `new_hint`, `can_reveal`. 맞히면 `answer`.
+요청: `date`, `figure_id`. 응답: `/api/today`와 같은 전체 상태.
+
+(2026-12-29 구현 때 바꿈: 처음에는 새 힌트와 이번 시도만 주기로 했다. 그러면 응답이 끊겼을 때 다시 보내도 놓친 힌트를 받을 수 없어서, 세 API가 모두 전체 상태를 돌려준다.)
 
 ### POST /api/reveal
-요청: `date`. 응답: `status: gave_up`, `answer`.
+요청: `date`. 응답: 전체 상태(`status: gave_up`, `answer` 포함).
 
 ### GET /api/ranking?date=
 전체 순위 보기용. 119명의 인물 id·점수·순위. 맞혔거나 포기한 사람에게만 주고, 아니면 403.
