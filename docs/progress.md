@@ -26,6 +26,18 @@
 - [x] 4. 나머지 인물 힌트·검수 — 전 묶음 완료(119명 검수 통과, 2026-11-28)
 - [x] 5. 최종 정리: 전체 인물 수, 시대별 분포, 자주 나온 검수 문제, 사용자가 직접 확인할 출처 이용 조건 — docs/final_summary.md (2026-11-28)
 
+## 다음 할 일 (2026-12-30, 새 세션은 이것부터)
+**유명 인물 40명 사실 검수.** 사용자가 clear한 뒤 새 세션에서 하기로 했다. 사용자가 "검수 시작"이라고 하면 fact-checker 4개에 10명씩 맡긴다.
+- 데이터는 `node tools/extract.js id... --hints --conf`로 뽑아 프롬프트에 넣어 준다. 볼 것: 속성(나라·신분·활동 연도·사건 등), 힌트 5개의 사실 여부, 힌트가 다른 인물에게도 들어맞는지. 에이전트는 인물 데이터를 고치지 않는다.
+- 넷이 `content/review.md`에 동시에 쓰면 서로 덮어쓰니, 결과를 `content/review_famous_1.md`~`_4.md`에 따로 쓰게 하고 나중에 합친다.
+- 1묶음: dan-gun jumong on-jo bak-hyeok-geo-se geunchogo sosurim beopheung eulji-mun-deok yeon-gae-so-mun gye-baek
+- 2묶음: uija seondeok gim-yu-sin won-hyo ui-sang seo-hui gang-gam-chan mun-ik-jeom jeong-mong-ju jang-yeong-sil
+- 3묶음: sin-sa-im-dang yi-hwang yi-i yi-sun-sin ryu-seong-ryong gwak-jae-u heo-jun heo-gyun jeong-yak-yong bak-ji-won
+- 4묶음: gim-hong-do sin-yun-bok gim-jeong-ho myeongseong yu-gwan-sun yun-bong-gil yi-bong-chang hong-beom-do gim-jwa-jin sin-chae-ho
+- 특히 볼 곳: 신윤복 활동 시기(어림), 문익점 끝 연도 1389, 신사임당 시작 연도 1522(어림), 선덕여왕 사건에 넣은 첨성대(백과사전 선덕여왕 항목에는 없음).
+- 검수 뒤: 고친 것이 있으면 점수표를 다시 계산한다(`ml/embeddings/`의 옛 `sroberta.npy`를 먼저 옮긴 뒤 `ml/combine.py`). 테스트하고 배포한다.
+- **아직 사용자 승인 전:** 검수를 통과한 40명을 1월 출제 일정(D1)에 섞는 것. Claude는 추천했다. 안 섞으면 2027-04-27 뒤에야 나온다. 정답 순서는 채팅에 쓰거나 커밋하지 않는다.
+
 ## 현재 상태 (새 세션은 여기부터) — 2026-12-29
 - 콘텐츠: 처음 119명(힌트 595개)은 검수 통과(`docs/final_summary.md`).
 - **유명 인물 40명 추가(2026-12-30 사용자 승인), 모두 159명·힌트 795개.** 기출 2회 미만이지만 널리 알려진 인물이다(이순신, 김유신, 강감찬, 유관순 등). 근거는 한국민족문화대백과사전 인물 항목이고, Claude가 쓰면서 항목 본문과 대조했다. fact-checker 독립 검수는 아직 안 했다. 점수표도 159명으로 다시 계산해 배포했다. 지금은 답으로 낼 수만 있고 **출제 일정(D1)에는 아직 넣지 않았다**(그림이 들어온 뒤 넣는다). 신윤복은 작품 연도가 전하지 않아 활동 시기를 아버지의 화원 봉직기로 어림했다.
