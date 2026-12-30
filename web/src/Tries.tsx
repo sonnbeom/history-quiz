@@ -4,7 +4,7 @@ import { heat } from './format'
 
 function Row({ item, no, fresh }: { item: Scored; no?: number; fresh?: boolean }) {
   const { rank } = item
-  const width = rank == null ? 100 : Math.max(3, ((119 - rank) / 118) * 100)
+  const width = rank == null ? 100 : Math.max(3, ((byId.size - rank) / (byId.size - 1)) * 100)
   return (
     <tr className={fresh ? 'new' : undefined}>
       <td>{no}</td>

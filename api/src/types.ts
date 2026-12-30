@@ -5,7 +5,7 @@ export type Status = 'playing' | 'solved' | 'gave_up'
 export interface Scored {
   figure_id: string
   score: number
-  /** 정답을 뺀 118명 중 순위. 정답이면 null */
+  /** 정답을 뺀 나머지 인물 중 순위. 정답이면 null */
   rank: number | null
 }
 

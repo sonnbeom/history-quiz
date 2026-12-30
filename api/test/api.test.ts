@@ -86,7 +86,7 @@ test('맞히면 끝나고 전체 순위를 볼 수 있다', async () => {
   expect(json.attempts[1]).toEqual({ no: 2, figure_id: ANSWER, score: 100, rank: null })
   expect((await p.guess(WRONG[9])).status).toBe(409)
   const rank = (await p.call('/ranking?date=' + TODAY)).json
-  expect(rank.length).toBe(119)
+  expect(rank.length).toBe(figures.length)
   expect(rank[0].rank).toBeNull()
   expect(rank[1].rank).toBe(1)
   expect(Math.max(...rank.slice(1).map((r: any) => r.score))).toBeLessThan(99)

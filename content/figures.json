@@ -167,7 +167,9 @@
       "yi-seung-man",
       "ji-cheong-cheon",
       "an-chang-ho",
-      "jo-so-ang"
+      "jo-so-ang",
+      "yun-bong-gil",
+      "yi-bong-chang"
     ]
   },
   {
@@ -372,7 +374,8 @@
       "heungseon-daewongun",
       "sunjong",
       "gim-ok-gyun",
-      "min-gyeom-ho"
+      "min-gyeom-ho",
+      "myeongseong"
     ]
   },
   {
@@ -473,7 +476,8 @@
     ],
     "confusable_ids": [
       "jangsu",
-      "gogugwon"
+      "gogugwon",
+      "sosurim"
     ]
   },
   {
@@ -527,7 +531,8 @@
     ],
     "confusable_ids": [
       "jeong-seon",
-      "bak-je-ga"
+      "bak-je-ga",
+      "gim-jeong-ho"
     ]
   },
   {
@@ -570,7 +575,8 @@
     "confusable_ids": [
       "gim-gu",
       "ji-cheong-cheon",
-      "hwang-sang-gyu"
+      "hwang-sang-gyu",
+      "sin-chae-ho"
     ]
   },
   {
@@ -665,7 +671,9 @@
     "confusable_ids": [
       "gim-gu",
       "gim-won-bong",
-      "jo-so-ang"
+      "jo-so-ang",
+      "hong-beom-do",
+      "gim-jwa-jin"
     ]
   },
   {
@@ -709,7 +717,8 @@
     "confusable_ids": [
       "choe-yeong",
       "gi-cheol",
-      "choe-mu-seon"
+      "choe-mu-seon",
+      "jeong-mong-ju"
     ]
   },
   {
@@ -758,7 +767,9 @@
     "confusable_ids": [
       "yeongjo",
       "chae-je-gong",
-      "bak-je-ga"
+      "bak-je-ga",
+      "jeong-yak-yong",
+      "gim-hong-do"
     ]
   },
   {
@@ -952,7 +963,8 @@
       "eo-jae-yeon",
       "min-gyeom-ho",
       "choe-ik-hyeon",
-      "bak-gyu-su"
+      "bak-gyu-su",
+      "myeongseong"
     ]
   },
   {
@@ -1098,7 +1110,8 @@
     "confusable_ids": [
       "sejo",
       "joseon-taejong",
-      "joseon-seongjong"
+      "joseon-seongjong",
+      "jang-yeong-sil"
     ]
   },
   {
@@ -1267,7 +1280,8 @@
     ],
     "confusable_ids": [
       "heungseon-daewongun",
-      "joseon-gojong"
+      "joseon-gojong",
+      "myeongseong"
     ]
   },
   {
@@ -1560,7 +1574,8 @@
     "confusable_ids": [
       "yi-seong-gye",
       "joseon-taejong",
-      "choe-yeong"
+      "choe-yeong",
+      "jeong-mong-ju"
     ]
   },
   {
@@ -1732,7 +1747,9 @@
     ],
     "confusable_ids": [
       "jinheung",
-      "muryeong"
+      "muryeong",
+      "geunchogo",
+      "uija"
     ]
   },
   {
@@ -1779,7 +1796,8 @@
     "confusable_ids": [
       "gwangjong",
       "goryeo-hyeonjong",
-      "joseon-seongjong"
+      "joseon-seongjong",
+      "seo-hui"
     ]
   },
   {
@@ -1902,7 +1920,8 @@
       "yi-in-yeong",
       "choe-ik-hyeon",
       "min-yeong-hwan",
-      "an-jung-geun"
+      "an-jung-geun",
+      "hong-beom-do"
     ]
   },
   {
@@ -1950,7 +1969,8 @@
       "yang-gi-tak",
       "na-cheol",
       "an-hui-je",
-      "hwang-sang-gyu"
+      "hwang-sang-gyu",
+      "gim-jwa-jin"
     ]
   },
   {
@@ -1993,7 +2013,8 @@
       "an-jung-geun",
       "bak-sang-jin",
       "an-chang-ho",
-      "yi-sang-jae"
+      "yi-sang-jae",
+      "sin-chae-ho"
     ]
   },
   {
@@ -2123,7 +2144,9 @@
     "confusable_ids": [
       "heo-wi",
       "min-yeong-hwan",
-      "yang-gi-tak"
+      "yang-gi-tak",
+      "yun-bong-gil",
+      "yi-bong-chang"
     ]
   },
   {
@@ -2167,7 +2190,8 @@
       "yi-seong-gye",
       "gongmin",
       "jeong-do-jeon",
-      "choe-mu-seon"
+      "choe-mu-seon",
+      "jeong-mong-ju"
     ]
   },
   {
@@ -2327,7 +2351,8 @@
     ],
     "confusable_ids": [
       "gang-jo",
-      "goryeo-seongjong"
+      "goryeo-seongjong",
+      "gang-gam-chan"
     ]
   },
   {
@@ -2417,7 +2442,8 @@
       }
     ],
     "confusable_ids": [
-      "joseon-sukjong"
+      "joseon-sukjong",
+      "yi-hwang"
     ]
   },
   {
@@ -2457,7 +2483,8 @@
       }
     ],
     "confusable_ids": [
-      "gwanghaegun"
+      "gwanghaegun",
+      "ryu-seong-ryong"
     ]
   },
   {
@@ -2499,7 +2526,9 @@
       }
     ],
     "confusable_ids": [
-      "yeonsangun"
+      "yeonsangun",
+      "yi-hwang",
+      "yi-i"
     ]
   },
   {
@@ -2591,7 +2620,9 @@
       "baekje-seong",
       "jangsu",
       "jijeung",
-      "gim-chun-chu"
+      "gim-chun-chu",
+      "beopheung",
+      "seondeok"
     ]
   },
   {
@@ -2675,7 +2706,9 @@
     "confusable_ids": [
       "gwanggaeto",
       "jangsu",
-      "gaero"
+      "gaero",
+      "geunchogo",
+      "sosurim"
     ]
   },
   {
@@ -2716,7 +2749,8 @@
       "jangsu",
       "gogugwon",
       "muryeong",
-      "munju"
+      "munju",
+      "geunchogo"
     ]
   },
   {
@@ -2763,7 +2797,10 @@
       "baekje-seong",
       "gaero",
       "munju",
-      "jijeung"
+      "jijeung",
+      "on-jo",
+      "geunchogo",
+      "uija"
     ]
   },
   {
@@ -2801,7 +2838,9 @@
         "url": "https://encykorea.aks.ac.kr/Article/E0039783"
       }
     ],
-    "confusable_ids": []
+    "confusable_ids": [
+      "dan-gun"
+    ]
   },
   {
     "id": "joseon-seongjong",
@@ -3318,7 +3357,9 @@
     "confusable_ids": [
       "goryeo-sukjong",
       "goryeo-yejong",
-      "cheok-jun-gyeong"
+      "cheok-jun-gyeong",
+      "seo-hui",
+      "gang-gam-chan"
     ]
   },
   {
@@ -3454,7 +3495,8 @@
     ],
     "confusable_ids": [
       "il-yeon",
-      "gim-bu-sik"
+      "gim-bu-sik",
+      "mun-ik-jeom"
     ]
   },
   {
@@ -3498,7 +3540,9 @@
     "confusable_ids": [
       "choe-yeong",
       "yi-seong-gye",
-      "gongmin"
+      "gongmin",
+      "mun-ik-jeom",
+      "jang-yeong-sil"
     ]
   },
   {
@@ -3634,7 +3678,9 @@
     "confusable_ids": [
       "ji-nul",
       "yo-se",
-      "il-yeon"
+      "il-yeon",
+      "won-hyo",
+      "ui-sang"
     ]
   },
   {
@@ -3680,7 +3726,9 @@
     "confusable_ids": [
       "yo-se",
       "ui-cheon",
-      "il-yeon"
+      "il-yeon",
+      "won-hyo",
+      "ui-sang"
     ]
   },
   {
@@ -3766,7 +3814,9 @@
     "confusable_ids": [
       "yi-won-ik",
       "joseon-sukjong",
-      "yeongjo"
+      "yeongjo",
+      "heo-jun",
+      "heo-gyun"
     ]
   },
   {
@@ -3806,7 +3856,10 @@
     ],
     "confusable_ids": [
       "gim-jeong-hui",
-      "yeongjo"
+      "yeongjo",
+      "sin-sa-im-dang",
+      "gim-hong-do",
+      "sin-yun-bok"
     ]
   },
   {
@@ -3854,7 +3907,9 @@
     "confusable_ids": [
       "jeongjo",
       "chae-je-gong",
-      "gim-jeong-hui"
+      "gim-jeong-hui",
+      "jeong-yak-yong",
+      "bak-ji-won"
     ]
   },
   {
@@ -3900,7 +3955,8 @@
     "confusable_ids": [
       "jeongjo",
       "bak-je-ga",
-      "yeongjo"
+      "yeongjo",
+      "jeong-yak-yong"
     ]
   },
   {
@@ -3985,7 +4041,10 @@
     ],
     "confusable_ids": [
       "sin-rip",
-      "gim-si-min"
+      "gim-si-min",
+      "yi-sun-sin",
+      "ryu-seong-ryong",
+      "gwak-jae-u"
     ]
   },
   {
@@ -4026,7 +4085,9 @@
     ],
     "confusable_ids": [
       "gwon-yul",
-      "gim-si-min"
+      "gim-si-min",
+      "yi-sun-sin",
+      "gwak-jae-u"
     ]
   },
   {
@@ -4067,7 +4128,9 @@
     ],
     "confusable_ids": [
       "gwon-yul",
-      "sin-rip"
+      "sin-rip",
+      "yi-sun-sin",
+      "gwak-jae-u"
     ]
   },
   {
@@ -4240,7 +4303,8 @@
     "confusable_ids": [
       "gim-ok-gyun",
       "bak-yeong-hyo",
-      "heungseon-daewongun"
+      "heungseon-daewongun",
+      "gim-jeong-ho"
     ]
   },
   {
@@ -4385,7 +4449,8 @@
     ],
     "confusable_ids": [
       "an-chang-ho",
-      "na-un-gyu"
+      "na-un-gyu",
+      "yu-gwan-sun"
     ]
   },
   {
@@ -4619,7 +4684,9 @@
         "url": "https://encykorea.aks.ac.kr/Article/E0052073"
       }
     ],
-    "confusable_ids": []
+    "confusable_ids": [
+      "sin-chae-ho"
+    ]
   },
   {
     "id": "jang-myeon",
@@ -4883,7 +4950,8 @@
     ],
     "confusable_ids": [
       "jinheung",
-      "muryeong"
+      "muryeong",
+      "beopheung"
     ]
   },
   {
@@ -4926,7 +4994,11 @@
     "confusable_ids": [
       "munmu",
       "jinheung",
-      "sinmun"
+      "sinmun",
+      "yeon-gae-so-mun",
+      "uija",
+      "seondeok",
+      "gim-yu-sin"
     ]
   },
   {
@@ -4972,7 +5044,8 @@
     ],
     "confusable_ids": [
       "gim-chun-chu",
-      "sinmun"
+      "sinmun",
+      "gim-yu-sin"
     ]
   },
   {
@@ -5134,7 +5207,8 @@
     "confusable_ids": [
       "choe-chi-won",
       "gyeon-hwon",
-      "gung-ye"
+      "gung-ye",
+      "seondeok"
     ]
   },
   {
@@ -5352,6 +5426,1751 @@
     "confusable_ids": [
       "joseon-seongjong",
       "yeonsangun"
+    ]
+  },
+  {
+    "id": "dan-gun",
+    "name": "단군왕검",
+    "aliases": [
+      "단군",
+      "단웅천왕"
+    ],
+    "era": "고조선",
+    "state": "고조선",
+    "roles": [
+      "국왕"
+    ],
+    "fields": [
+      "정치",
+      "사상·종교"
+    ],
+    "active_period": {
+      "start": -2333,
+      "end": null,
+      "approx": true
+    },
+    "achievements": [
+      "기원전 2333년 아사달에 도읍을 정하고 고조선을 세웠다고 전한다.",
+      "환웅과 웅녀 사이에서 태어났다는 건국 이야기가 『삼국유사』에 실려 있다."
+    ],
+    "related_events": [
+      "고조선 건국",
+      "삼국유사",
+      "아사달"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '단군'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0013538"
+      }
+    ],
+    "confusable_ids": [
+      "ugeo",
+      "jumong",
+      "bak-hyeok-geo-se"
+    ]
+  },
+  {
+    "id": "jumong",
+    "name": "주몽",
+    "aliases": [
+      "동명성왕",
+      "동명왕",
+      "추모왕",
+      "고주몽"
+    ],
+    "era": "삼국",
+    "state": "고구려",
+    "roles": [
+      "국왕"
+    ],
+    "fields": [
+      "정치",
+      "군사"
+    ],
+    "active_period": {
+      "start": -37,
+      "end": -19
+    },
+    "achievements": [
+      "기원전 37년 졸본에 도읍을 정하고 고구려를 세웠다.",
+      "비류국 송양왕의 항복을 받고 행인국과 북옥저를 정복해 나라의 기틀을 다졌다."
+    ],
+    "related_events": [
+      "고구려 건국",
+      "졸본"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '동명성왕'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0016431"
+      }
+    ],
+    "confusable_ids": [
+      "on-jo",
+      "bak-hyeok-geo-se",
+      "dan-gun"
+    ]
+  },
+  {
+    "id": "on-jo",
+    "name": "온조",
+    "aliases": [
+      "온조왕"
+    ],
+    "era": "삼국",
+    "state": "백제",
+    "roles": [
+      "국왕"
+    ],
+    "fields": [
+      "정치"
+    ],
+    "active_period": {
+      "start": -18,
+      "end": 28,
+      "approx": true
+    },
+    "achievements": [
+      "위례성을 도읍으로 삼아 백제를 세웠다.",
+      "재위하는 동안 말갈을 물리치고 마한을 병합했다고 전하지만, 실제로는 백제가 성장하며 차츰 이룬 일로 본다."
+    ],
+    "related_events": [
+      "백제 건국",
+      "위례성"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '온조왕'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0038871"
+      }
+    ],
+    "confusable_ids": [
+      "jumong",
+      "bak-hyeok-geo-se",
+      "muryeong"
+    ]
+  },
+  {
+    "id": "bak-hyeok-geo-se",
+    "name": "박혁거세",
+    "aliases": [
+      "혁거세",
+      "혁거세거서간"
+    ],
+    "era": "삼국",
+    "state": "신라",
+    "roles": [
+      "국왕"
+    ],
+    "fields": [
+      "정치"
+    ],
+    "active_period": {
+      "start": -57,
+      "end": 4,
+      "approx": true
+    },
+    "achievements": [
+      "사로 6촌의 세력을 모아 뒷날 신라가 되는 사로국을 세웠다.",
+      "경주에 금성을 쌓고 궁실을 지었다.",
+      "박씨의 시조로, 알에서 태어났다는 이야기가 전한다."
+    ],
+    "related_events": [
+      "신라 건국",
+      "사로 6촌",
+      "금성"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '혁거세거서간'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0063242"
+      }
+    ],
+    "confusable_ids": [
+      "jumong",
+      "on-jo",
+      "dan-gun"
+    ]
+  },
+  {
+    "id": "geunchogo",
+    "name": "근초고왕",
+    "aliases": [],
+    "era": "삼국",
+    "state": "백제",
+    "roles": [
+      "국왕"
+    ],
+    "fields": [
+      "군사",
+      "정치",
+      "외교"
+    ],
+    "active_period": {
+      "start": 346,
+      "end": 375
+    },
+    "achievements": [
+      "371년 평양성을 공격해 고구려 고국원왕을 전사시켰다.",
+      "남쪽으로 마한의 남은 세력을 복속시켰다.",
+      "박사 고흥에게 『서기』를 편찬하게 했다.",
+      "왕인과 아직기 등을 통해 일본에 학문을 전했다."
+    ],
+    "related_events": [
+      "평양성 전투",
+      "서기 편찬",
+      "마한 복속",
+      "칠지도"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '근초고왕'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0007465"
+      }
+    ],
+    "confusable_ids": [
+      "gogugwon",
+      "gaero",
+      "muryeong",
+      "baekje-seong"
+    ]
+  },
+  {
+    "id": "sosurim",
+    "name": "소수림왕",
+    "aliases": [
+      "구부"
+    ],
+    "era": "삼국",
+    "state": "고구려",
+    "roles": [
+      "국왕"
+    ],
+    "fields": [
+      "정치",
+      "사상·종교",
+      "학문"
+    ],
+    "active_period": {
+      "start": 371,
+      "end": 384
+    },
+    "achievements": [
+      "372년 전진의 승려 순도를 맞아 불교를 받아들였다.",
+      "372년 유교 교육 기관인 태학을 세웠다.",
+      "373년 율령을 반포해 나라의 체제를 정비했다."
+    ],
+    "related_events": [
+      "불교 수용",
+      "태학 설립",
+      "율령 반포"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '소수림왕'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0030144"
+      }
+    ],
+    "confusable_ids": [
+      "gogugwon",
+      "gwanggaeto",
+      "beopheung"
+    ]
+  },
+  {
+    "id": "beopheung",
+    "name": "법흥왕",
+    "aliases": [],
+    "era": "삼국",
+    "state": "신라",
+    "roles": [
+      "국왕"
+    ],
+    "fields": [
+      "정치",
+      "사상·종교"
+    ],
+    "active_period": {
+      "start": 514,
+      "end": 540
+    },
+    "achievements": [
+      "517년 병부를 설치하고 520년 율령을 반포했으며 관리의 공복을 정했다.",
+      "527년 이차돈의 순교를 계기로 불교를 공인했다.",
+      "532년 금관가야를 병합했다.",
+      "536년 건원이라는 연호를 사용했다."
+    ],
+    "related_events": [
+      "율령 반포",
+      "불교 공인",
+      "이차돈 순교",
+      "금관가야 병합",
+      "건원 연호",
+      "병부 설치"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '법흥왕'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0022785"
+      }
+    ],
+    "confusable_ids": [
+      "jijeung",
+      "jinheung",
+      "sosurim"
+    ]
+  },
+  {
+    "id": "eulji-mun-deok",
+    "name": "을지문덕",
+    "aliases": [],
+    "era": "삼국",
+    "state": "고구려",
+    "roles": [
+      "무신·장수"
+    ],
+    "fields": [
+      "군사"
+    ],
+    "active_period": {
+      "start": 612,
+      "end": 612
+    },
+    "achievements": [
+      "612년 수나라의 별동대를 평양성 가까이까지 끌어들여 지치게 했다.",
+      "후퇴하는 수나라군을 살수에서 크게 무찔렀다(살수 대첩)."
+    ],
+    "related_events": [
+      "살수 대첩",
+      "수의 고구려 침입"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '을지문덕'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0042969"
+      }
+    ],
+    "confusable_ids": [
+      "yeon-gae-so-mun",
+      "gye-baek",
+      "gang-gam-chan"
+    ]
+  },
+  {
+    "id": "yeon-gae-so-mun",
+    "name": "연개소문",
+    "aliases": [
+      "개금"
+    ],
+    "era": "삼국",
+    "state": "고구려",
+    "roles": [
+      "무신·장수"
+    ],
+    "fields": [
+      "정치",
+      "군사",
+      "외교"
+    ],
+    "active_period": {
+      "start": 642,
+      "end": 665
+    },
+    "achievements": [
+      "정변을 일으켜 영류왕을 죽이고 보장왕을 세운 뒤 권력을 잡았다.",
+      "천리장성을 쌓을 때 최고 감독자였다.",
+      "신라의 화평 요청을 거절하고 당과 맞섰다.",
+      "당에서 도사를 맞아들여 도교를 육성했다."
+    ],
+    "related_events": [
+      "천리장성 축조",
+      "당의 고구려 침입",
+      "보장왕 옹립"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '연개소문'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0036672"
+      }
+    ],
+    "confusable_ids": [
+      "eulji-mun-deok",
+      "gye-baek",
+      "gim-chun-chu"
+    ]
+  },
+  {
+    "id": "gye-baek",
+    "name": "계백",
+    "aliases": [],
+    "era": "삼국",
+    "state": "백제",
+    "roles": [
+      "무신·장수"
+    ],
+    "fields": [
+      "군사"
+    ],
+    "active_period": {
+      "start": 660,
+      "end": 660
+    },
+    "achievements": [
+      "660년 결사대 5천 명을 이끌고 황산벌에서 김유신이 이끄는 신라군과 싸웠다.",
+      "네 번의 싸움에서 이겼으나 끝내 패하고 전사했다."
+    ],
+    "related_events": [
+      "황산벌 전투",
+      "백제 멸망"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '계백'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0003142"
+      }
+    ],
+    "confusable_ids": [
+      "gim-yu-sin",
+      "uija",
+      "eulji-mun-deok",
+      "yeon-gae-so-mun"
+    ]
+  },
+  {
+    "id": "uija",
+    "name": "의자왕",
+    "aliases": [],
+    "era": "삼국",
+    "state": "백제",
+    "roles": [
+      "국왕"
+    ],
+    "fields": [
+      "정치",
+      "군사",
+      "외교"
+    ],
+    "active_period": {
+      "start": 641,
+      "end": 660
+    },
+    "achievements": [
+      "신라를 공격해 40여 성을 빼앗고 대야성을 함락시켰다.",
+      "고구려와 손잡고 신라를 압박했다.",
+      "660년 나당 연합군에 패해 당으로 끌려갔다."
+    ],
+    "related_events": [
+      "대야성 함락",
+      "백제 멸망",
+      "나당 연합군"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '의자왕'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0043357"
+      }
+    ],
+    "confusable_ids": [
+      "baekje-seong",
+      "gim-chun-chu",
+      "gye-baek",
+      "muryeong"
+    ]
+  },
+  {
+    "id": "seondeok",
+    "name": "선덕여왕",
+    "aliases": [
+      "덕만",
+      "덕만공주"
+    ],
+    "era": "삼국",
+    "state": "신라",
+    "roles": [
+      "국왕"
+    ],
+    "fields": [
+      "정치",
+      "사상·종교",
+      "외교"
+    ],
+    "active_period": {
+      "start": 632,
+      "end": 647
+    },
+    "achievements": [
+      "우리 역사에서 처음으로 왕위에 오른 여성으로, 화백 회의의 추대를 받았다.",
+      "분황사를 세우고 황룡사 구층 목탑을 건립했다.",
+      "당에 구원을 요청하고 자장을 불러들였다.",
+      "비담과 염종의 난이 일어난 가운데 세상을 떠났다."
+    ],
+    "related_events": [
+      "황룡사 구층 목탑",
+      "분황사",
+      "첨성대",
+      "비담의 난"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '선덕여왕'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0028652"
+      }
+    ],
+    "confusable_ids": [
+      "jinseong",
+      "gim-chun-chu",
+      "jinheung"
+    ]
+  },
+  {
+    "id": "gim-yu-sin",
+    "name": "김유신",
+    "aliases": [
+      "흥무대왕"
+    ],
+    "era": "삼국",
+    "state": "신라",
+    "roles": [
+      "무신·장수"
+    ],
+    "fields": [
+      "군사",
+      "정치"
+    ],
+    "active_period": {
+      "start": 629,
+      "end": 673
+    },
+    "achievements": [
+      "금관가야 왕족의 후손으로, 화랑이 되어 낭도를 이끌었다.",
+      "비담의 난을 진압했다.",
+      "660년 신라군을 이끌고 당군과 함께 백제를 무너뜨렸다.",
+      "김춘추와 손잡고 삼국 통일 전쟁을 이끌었으며, 죽은 뒤 흥무대왕으로 추봉되었다."
+    ],
+    "related_events": [
+      "황산벌 전투",
+      "백제 멸망",
+      "비담의 난",
+      "화랑도"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '김유신'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0010086"
+      },
+      {
+        "title": "한국민족문화대백과사전 '황산벌전투'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0065183"
+      }
+    ],
+    "confusable_ids": [
+      "gye-baek",
+      "gim-chun-chu",
+      "munmu"
+    ]
+  },
+  {
+    "id": "won-hyo",
+    "name": "원효",
+    "aliases": [
+      "원효대사"
+    ],
+    "era": "남북국",
+    "state": "신라",
+    "roles": [
+      "종교인",
+      "학자·사상가"
+    ],
+    "fields": [
+      "사상·종교",
+      "학문"
+    ],
+    "active_period": {
+      "start": 650,
+      "end": 686
+    },
+    "achievements": [
+      "일심과 화쟁 사상을 내세워 불교 안의 다툼을 풀고자 했다.",
+      "『대승기신론소』, 『금강삼매경론』 등 많은 책을 지었다.",
+      "무애행으로 백성에게 불교를 널리 퍼뜨렸다."
+    ],
+    "related_events": [
+      "대승기신론소",
+      "금강삼매경론",
+      "화쟁 사상",
+      "불교 대중화"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '원효'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0040908"
+      }
+    ],
+    "confusable_ids": [
+      "ui-sang",
+      "ui-cheon",
+      "ji-nul"
+    ]
+  },
+  {
+    "id": "ui-sang",
+    "name": "의상",
+    "aliases": [
+      "의상대사"
+    ],
+    "era": "남북국",
+    "state": "신라",
+    "roles": [
+      "종교인",
+      "학자·사상가"
+    ],
+    "fields": [
+      "사상·종교"
+    ],
+    "active_period": {
+      "start": 661,
+      "end": 702
+    },
+    "achievements": [
+      "당에 유학해 지엄에게 화엄학을 배웠다.",
+      "676년 부석사를 창건하고 제자를 길러 화엄종의 바탕을 닦았다.",
+      "『화엄일승법계도』를 지었다.",
+      "낙산사를 창건하는 등 관음 신앙을 중시했다."
+    ],
+    "related_events": [
+      "부석사",
+      "낙산사",
+      "화엄일승법계도"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '의상'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0043250"
+      }
+    ],
+    "confusable_ids": [
+      "won-hyo",
+      "ui-cheon",
+      "ji-nul"
+    ]
+  },
+  {
+    "id": "seo-hui",
+    "name": "서희",
+    "aliases": [],
+    "era": "고려",
+    "state": "고려",
+    "roles": [
+      "문신·관료"
+    ],
+    "fields": [
+      "외교",
+      "군사"
+    ],
+    "active_period": {
+      "start": 960,
+      "end": 998
+    },
+    "achievements": [
+      "972년 송에 사신으로 가서 끊겼던 외교 관계를 다시 이었다.",
+      "993년 거란 장수 소손녕과 담판해 거란군을 물러가게 했다.",
+      "압록강 동쪽의 여진족을 몰아내고 강동 6주의 기초가 되는 성을 쌓았다."
+    ],
+    "related_events": [
+      "서희 담판",
+      "강동 6주",
+      "거란 침입"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '서희'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0028321"
+      }
+    ],
+    "confusable_ids": [
+      "gang-gam-chan",
+      "goryeo-seongjong",
+      "yun-gwan"
+    ]
+  },
+  {
+    "id": "gang-gam-chan",
+    "name": "강감찬",
+    "aliases": [],
+    "era": "고려",
+    "state": "고려",
+    "roles": [
+      "문신·관료",
+      "무신·장수"
+    ],
+    "fields": [
+      "군사",
+      "정치"
+    ],
+    "active_period": {
+      "start": 983,
+      "end": 1031
+    },
+    "achievements": [
+      "1010년 거란이 침입했을 때 임금에게 잠시 피할 것을 주장했다.",
+      "거란의 소배압이 10만 대군으로 침입하자 귀주에서 크게 물리쳤다(귀주 대첩).",
+      "개경에 나성을 쌓자고 건의했다."
+    ],
+    "related_events": [
+      "귀주 대첩",
+      "거란 침입",
+      "개경 나성"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '강감찬'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0000954"
+      }
+    ],
+    "confusable_ids": [
+      "seo-hui",
+      "yun-gwan",
+      "goryeo-hyeonjong",
+      "eulji-mun-deok"
+    ]
+  },
+  {
+    "id": "mun-ik-jeom",
+    "name": "문익점",
+    "aliases": [
+      "삼우당"
+    ],
+    "era": "고려",
+    "state": "고려",
+    "roles": [
+      "문신·관료",
+      "학자·사상가"
+    ],
+    "fields": [
+      "경제",
+      "과학기술"
+    ],
+    "active_period": {
+      "start": 1360,
+      "end": 1389,
+      "approx": true
+    },
+    "achievements": [
+      "1363년 원에 사신으로 갔다가 돌아올 때 목화씨를 가져왔다.",
+      "장인 정천익과 함께 목화를 시험 재배하는 데 성공해 전국에 퍼뜨렸다."
+    ],
+    "related_events": [
+      "목화 전래"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '문익점'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0019627"
+      }
+    ],
+    "confusable_ids": [
+      "choe-mu-seon",
+      "jeong-mong-ju",
+      "yi-seung-hyu"
+    ]
+  },
+  {
+    "id": "jeong-mong-ju",
+    "name": "정몽주",
+    "aliases": [
+      "포은",
+      "포은 정몽주"
+    ],
+    "era": "고려",
+    "state": "고려",
+    "roles": [
+      "문신·관료",
+      "학자·사상가"
+    ],
+    "fields": [
+      "정치",
+      "외교",
+      "학문"
+    ],
+    "active_period": {
+      "start": 1360,
+      "end": 1392
+    },
+    "achievements": [
+      "명과 일본에 사신으로 다녀오며 외교에 힘썼다.",
+      "성균관에서 성리학을 가르쳐 신진 사대부를 길렀다.",
+      "고려 왕조를 지키려고 이성계 세력에 맞서다가 선죽교에서 죽임을 당했다.",
+      "「단심가」를 남겼다."
+    ],
+    "related_events": [
+      "선죽교",
+      "단심가",
+      "성균관"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '정몽주'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0050190"
+      }
+    ],
+    "confusable_ids": [
+      "jeong-do-jeon",
+      "choe-yeong",
+      "gongmin",
+      "mun-ik-jeom"
+    ]
+  },
+  {
+    "id": "jang-yeong-sil",
+    "name": "장영실",
+    "aliases": [],
+    "era": "조선 전기",
+    "state": "조선",
+    "roles": [
+      "학자·사상가"
+    ],
+    "fields": [
+      "과학기술"
+    ],
+    "active_period": {
+      "start": 1423,
+      "end": 1438
+    },
+    "achievements": [
+      "세종대왕의 명으로 김빈과 함께 스스로 시각을 알리는 물시계 자격루를 만들었다.",
+      "이천과 함께 간의와 혼천의 등 천문 관측기구를 만들었다.",
+      "흠경각에 옥루를 만들어 설치했다.",
+      "금속 활자인 갑인자를 만드는 일에 참여했다."
+    ],
+    "related_events": [
+      "자격루",
+      "앙부일구",
+      "혼천의",
+      "갑인자"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '장영실'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0048697"
+      }
+    ],
+    "confusable_ids": [
+      "sejong",
+      "choe-mu-seon",
+      "heo-jun"
+    ]
+  },
+  {
+    "id": "sin-sa-im-dang",
+    "name": "신사임당",
+    "aliases": [
+      "사임당"
+    ],
+    "era": "조선 전기",
+    "state": "조선",
+    "roles": [
+      "예술가·문인"
+    ],
+    "fields": [
+      "문화·예술"
+    ],
+    "active_period": {
+      "start": 1522,
+      "end": 1551,
+      "approx": true
+    },
+    "achievements": [
+      "풀벌레와 포도, 산수 등을 그린 화가로 「초충도」가 전한다.",
+      "고향의 어머니를 그리는 시를 지었고 글씨에도 뛰어났다.",
+      "이이의 어머니이다."
+    ],
+    "related_events": [
+      "초충도"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '신사임당'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0033037"
+      }
+    ],
+    "confusable_ids": [
+      "yi-i",
+      "jeong-seon",
+      "sin-yun-bok"
+    ]
+  },
+  {
+    "id": "yi-hwang",
+    "name": "이황",
+    "aliases": [
+      "퇴계",
+      "퇴계 이황"
+    ],
+    "era": "조선 전기",
+    "state": "조선",
+    "roles": [
+      "학자·사상가",
+      "문신·관료"
+    ],
+    "fields": [
+      "학문",
+      "사상·종교"
+    ],
+    "active_period": {
+      "start": 1534,
+      "end": 1570
+    },
+    "achievements": [
+      "『성학십도』를 지어 선조에게 올렸다.",
+      "풍기 군수로 있을 때 백운동 서원에 나라의 지원을 청해 사액 서원인 소수 서원이 되게 했다.",
+      "기대승과 사단칠정에 대한 논쟁을 벌였다.",
+      "제자들을 길러 영남학파의 바탕을 이루었다."
+    ],
+    "related_events": [
+      "성학십도",
+      "소수 서원",
+      "도산 서원",
+      "사단칠정 논쟁"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '이황'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0046626"
+      }
+    ],
+    "confusable_ids": [
+      "yi-i",
+      "jo-gwang-jo",
+      "song-si-yeol"
+    ]
+  },
+  {
+    "id": "yi-i",
+    "name": "이이",
+    "aliases": [
+      "율곡",
+      "율곡 이이",
+      "이율곡"
+    ],
+    "era": "조선 전기",
+    "state": "조선",
+    "roles": [
+      "학자·사상가",
+      "문신·관료"
+    ],
+    "fields": [
+      "학문",
+      "정치",
+      "사상·종교"
+    ],
+    "active_period": {
+      "start": 1564,
+      "end": 1584
+    },
+    "achievements": [
+      "『성학집요』와 『격몽요결』, 「동호문답」 등을 지었다.",
+      "아홉 차례 과거에 모두 장원해 구도장원공이라 불렸다.",
+      "1583년 「시무육조」를 올려 군사를 기르자고 주장했다."
+    ],
+    "related_events": [
+      "성학집요",
+      "격몽요결",
+      "동호문답"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '이이'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0045546"
+      }
+    ],
+    "confusable_ids": [
+      "yi-hwang",
+      "jo-gwang-jo",
+      "ryu-seong-ryong",
+      "sin-sa-im-dang"
+    ]
+  },
+  {
+    "id": "yi-sun-sin",
+    "name": "이순신",
+    "aliases": [
+      "충무공 이순신",
+      "이순신 장군"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "무신·장수"
+    ],
+    "fields": [
+      "군사"
+    ],
+    "active_period": {
+      "start": 1576,
+      "end": 1598
+    },
+    "achievements": [
+      "전라좌수사가 되어 전선을 만들고 군비를 갖추어 왜의 침략에 대비했다.",
+      "1592년 한산도 앞바다에서 학익진으로 왜군을 크게 무찔렀다.",
+      "1597년 명량에서 13척의 배로 왜의 수군을 물리쳤다.",
+      "1598년 노량에서 싸우다 전사했다.",
+      "『난중일기』를 남겼다."
+    ],
+    "related_events": [
+      "임진왜란",
+      "한산도 대첩",
+      "명량 대첩",
+      "노량 해전",
+      "난중일기",
+      "거북선"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '이순신'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0044900"
+      }
+    ],
+    "confusable_ids": [
+      "gwon-yul",
+      "gim-si-min",
+      "gwak-jae-u",
+      "sin-rip",
+      "ryu-seong-ryong"
+    ]
+  },
+  {
+    "id": "ryu-seong-ryong",
+    "name": "류성룡",
+    "aliases": [
+      "유성룡",
+      "서애",
+      "서애 류성룡"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "문신·관료"
+    ],
+    "fields": [
+      "정치",
+      "군사",
+      "학문"
+    ],
+    "active_period": {
+      "start": 1566,
+      "end": 1604
+    },
+    "achievements": [
+      "전쟁에 대비해 권율과 이순신을 추천했다.",
+      "임진왜란 때 영의정으로 나랏일을 이끌며 훈련도감 설치를 건의했다.",
+      "임진왜란의 경과를 적은 『징비록』을 지었다."
+    ],
+    "related_events": [
+      "임진왜란",
+      "징비록",
+      "훈련도감",
+      "병산 서원"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '유성룡'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0041546"
+      }
+    ],
+    "confusable_ids": [
+      "gwon-yul",
+      "yi-won-ik",
+      "yi-sun-sin",
+      "yi-i"
+    ]
+  },
+  {
+    "id": "gwak-jae-u",
+    "name": "곽재우",
+    "aliases": [
+      "홍의장군",
+      "망우당"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "무신·장수"
+    ],
+    "fields": [
+      "군사"
+    ],
+    "active_period": {
+      "start": 1592,
+      "end": 1597
+    },
+    "achievements": [
+      "임진왜란이 일어나자 경상도 의령에서 의병을 일으켰다.",
+      "정암진을 지키며 왜군을 막았다.",
+      "정유재란 때 화왕산성을 지켰다."
+    ],
+    "related_events": [
+      "임진왜란",
+      "정암진 전투",
+      "화왕산성"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '곽재우'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0004695"
+      }
+    ],
+    "confusable_ids": [
+      "gim-si-min",
+      "gwon-yul",
+      "yi-sun-sin",
+      "sin-rip"
+    ]
+  },
+  {
+    "id": "heo-jun",
+    "name": "허준",
+    "aliases": [
+      "구암"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "학자·사상가"
+    ],
+    "fields": [
+      "과학기술",
+      "학문"
+    ],
+    "active_period": {
+      "start": 1571,
+      "end": 1615
+    },
+    "achievements": [
+      "선조의 명으로 편찬을 시작해 1610년 『동의보감』을 완성했다.",
+      "임진왜란 때 선조의 피란길을 따랐다.",
+      "『언해태산집요』와 『언해구급방』 등 한글로 풀어 쓴 의학 책을 펴냈다."
+    ],
+    "related_events": [
+      "동의보감",
+      "임진왜란"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '허준'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0063152"
+      }
+    ],
+    "confusable_ids": [
+      "jang-yeong-sil",
+      "gwanghaegun",
+      "heo-gyun"
+    ]
+  },
+  {
+    "id": "heo-gyun",
+    "name": "허균",
+    "aliases": [
+      "교산"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "예술가·문인",
+      "문신·관료"
+    ],
+    "fields": [
+      "문화·예술",
+      "정치"
+    ],
+    "active_period": {
+      "start": 1594,
+      "end": 1618
+    },
+    "achievements": [
+      "사회의 모순을 비판한 소설 「홍길동전」을 지었다고 전한다.",
+      "「호민론」과 「유재론」에서 백성의 힘과 인재를 고르게 쓸 것을 주장했다.",
+      "1618년 역적으로 몰려 처형되었다."
+    ],
+    "related_events": [
+      "홍길동전",
+      "호민론",
+      "유재론"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '허균'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0063030"
+      }
+    ],
+    "confusable_ids": [
+      "gwanghaegun",
+      "heo-jun",
+      "bak-ji-won"
+    ]
+  },
+  {
+    "id": "jeong-yak-yong",
+    "name": "정약용",
+    "aliases": [
+      "다산",
+      "다산 정약용",
+      "여유당"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "학자·사상가",
+      "문신·관료"
+    ],
+    "fields": [
+      "학문",
+      "과학기술",
+      "정치"
+    ],
+    "active_period": {
+      "start": 1789,
+      "end": 1836
+    },
+    "achievements": [
+      "『목민심서』, 『경세유표』, 『흠흠신서』를 지었다.",
+      "한강에 배다리를 놓고 수원 화성을 설계했으며 거중기를 만들었다.",
+      "강진에서 오랫동안 유배 생활을 했다.",
+      "여전제 등 토지 제도 개혁을 주장했다."
+    ],
+    "related_events": [
+      "목민심서",
+      "경세유표",
+      "흠흠신서",
+      "거중기",
+      "수원 화성 건설",
+      "여전제"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '정약용'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0050549"
+      },
+      {
+        "title": "한국민족문화대백과사전 '거중기'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0001891"
+      }
+    ],
+    "confusable_ids": [
+      "bak-je-ga",
+      "bak-ji-won",
+      "jeongjo",
+      "chae-je-gong",
+      "gim-jeong-ho"
+    ]
+  },
+  {
+    "id": "bak-ji-won",
+    "name": "박지원",
+    "aliases": [
+      "연암",
+      "연암 박지원"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "학자·사상가",
+      "예술가·문인"
+    ],
+    "fields": [
+      "학문",
+      "문화·예술",
+      "경제"
+    ],
+    "active_period": {
+      "start": 1780,
+      "end": 1805
+    },
+    "achievements": [
+      "1780년 청에 다녀와 『열하일기』를 지었다.",
+      "청의 앞선 문물을 받아들이자는 북학 사상을 펼쳤다.",
+      "「허생전」과 「양반전」에서 양반 사회를 풍자했다."
+    ],
+    "related_events": [
+      "열하일기",
+      "허생전",
+      "양반전",
+      "북학"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '박지원'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0021216"
+      }
+    ],
+    "confusable_ids": [
+      "bak-je-ga",
+      "jeong-yak-yong",
+      "heo-gyun"
+    ]
+  },
+  {
+    "id": "gim-hong-do",
+    "name": "김홍도",
+    "aliases": [
+      "단원",
+      "단원 김홍도"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "예술가·문인"
+    ],
+    "fields": [
+      "문화·예술"
+    ],
+    "active_period": {
+      "start": 1773,
+      "end": 1805
+    },
+    "achievements": [
+      "서당, 씨름 등 백성의 일상을 그린 『풍속도 화첩』을 남겼다.",
+      "영조와 정조의 초상을 그리는 일에 참여했다.",
+      "정조의 명으로 금강산 일대를 돌며 경치를 그렸다."
+    ],
+    "related_events": [
+      "풍속도 화첩",
+      "풍속화",
+      "군선도"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '김홍도'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0011079"
+      },
+      {
+        "title": "한국민족문화대백과사전 '김홍도 필 풍속도 화첩'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0013639"
+      }
+    ],
+    "confusable_ids": [
+      "sin-yun-bok",
+      "jeong-seon",
+      "jeongjo"
+    ]
+  },
+  {
+    "id": "sin-yun-bok",
+    "name": "신윤복",
+    "aliases": [
+      "혜원",
+      "혜원 신윤복"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "예술가·문인"
+    ],
+    "fields": [
+      "문화·예술"
+    ],
+    "active_period": {
+      "start": 1784,
+      "end": 1809,
+      "approx": true
+    },
+    "achievements": [
+      "여인의 모습과 도시의 놀이 문화를 섬세한 선과 고운 색으로 그렸다.",
+      "『혜원전신첩』과 「미인도」를 남겼다.",
+      "작품을 그린 해가 전하지 않아 활동 시기는 아버지 신한평이 궁중 화원으로 일한 때(1784~1809)로 어림잡았다."
+    ],
+    "related_events": [
+      "미인도",
+      "혜원전신첩",
+      "풍속화"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '신윤복'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0033258"
+      }
+    ],
+    "confusable_ids": [
+      "gim-hong-do",
+      "jeong-seon",
+      "sin-sa-im-dang"
+    ]
+  },
+  {
+    "id": "gim-jeong-ho",
+    "name": "김정호",
+    "aliases": [
+      "고산자"
+    ],
+    "era": "조선 후기",
+    "state": "조선",
+    "roles": [
+      "학자·사상가"
+    ],
+    "fields": [
+      "학문",
+      "과학기술"
+    ],
+    "active_period": {
+      "start": 1834,
+      "end": 1866
+    },
+    "achievements": [
+      "『청구도』와 『동여도』를 만들었다.",
+      "1861년 목판으로 『대동여지도』 22첩을 찍어 냈다.",
+      "지리지 『대동지지』를 편찬했다."
+    ],
+    "related_events": [
+      "대동여지도",
+      "청구도",
+      "대동지지"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '김정호'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0010423"
+      }
+    ],
+    "confusable_ids": [
+      "gim-jeong-hui",
+      "jeong-yak-yong",
+      "bak-gyu-su"
+    ]
+  },
+  {
+    "id": "myeongseong",
+    "name": "명성황후",
+    "aliases": [
+      "명성 황후",
+      "명성왕후"
+    ],
+    "era": "개항기",
+    "state": "조선",
+    "roles": [
+      "왕족"
+    ],
+    "fields": [
+      "정치",
+      "외교"
+    ],
+    "active_period": {
+      "start": 1866,
+      "end": 1895
+    },
+    "achievements": [
+      "1866년 고종의 왕비가 되었고, 고종이 직접 나라를 다스리게 되는 과정에서 흥선 대원군과 맞섰다.",
+      "임오군란 때 궁궐을 빠져나가 몸을 피했다.",
+      "러시아와 가까이하며 일본을 견제하려다 1895년 일본에 의해 시해되었다."
+    ],
+    "related_events": [
+      "을미사변",
+      "임오군란",
+      "갑신정변"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '명성황후'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0018297"
+      }
+    ],
+    "confusable_ids": [
+      "heungseon-daewongun",
+      "joseon-gojong",
+      "min-gyeom-ho"
+    ]
+  },
+  {
+    "id": "yu-gwan-sun",
+    "name": "유관순",
+    "aliases": [
+      "유관순 열사"
+    ],
+    "era": "일제강점기",
+    "state": "해당 없음",
+    "roles": [
+      "독립운동가"
+    ],
+    "fields": [
+      "독립운동"
+    ],
+    "active_period": {
+      "start": 1919,
+      "end": 1920
+    },
+    "achievements": [
+      "이화학당 학생으로 3·1 운동에 참여했다.",
+      "1919년 4월 1일 병천 시장에서 아우내 만세 시위를 이끌었다.",
+      "서대문 형무소에서도 만세를 부르다가 1920년 순국했다."
+    ],
+    "related_events": [
+      "3·1 운동",
+      "아우내 만세 시위"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '유관순'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0041268"
+      }
+    ],
+    "confusable_ids": [
+      "yun-bong-gil",
+      "yi-bong-chang",
+      "bang-jeong-hwan"
+    ]
+  },
+  {
+    "id": "yun-bong-gil",
+    "name": "윤봉길",
+    "aliases": [
+      "매헌",
+      "윤봉길 의사"
+    ],
+    "era": "일제강점기",
+    "state": "해당 없음",
+    "roles": [
+      "독립운동가"
+    ],
+    "fields": [
+      "독립운동",
+      "사회운동"
+    ],
+    "active_period": {
+      "start": 1926,
+      "end": 1932
+    },
+    "achievements": [
+      "고향에서 야학을 열고 『농민독본』을 지었으며 월진회를 조직해 농촌을 살리는 일에 힘썼다.",
+      "한인애국단에 들어가 1932년 상하이 훙커우 공원에서 일본군 기념식장에 폭탄을 던졌다."
+    ],
+    "related_events": [
+      "윤봉길 의거",
+      "한인애국단",
+      "월진회"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '윤봉길'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0042345"
+      }
+    ],
+    "confusable_ids": [
+      "yi-bong-chang",
+      "an-jung-geun",
+      "gim-gu",
+      "yu-gwan-sun"
+    ]
+  },
+  {
+    "id": "yi-bong-chang",
+    "name": "이봉창",
+    "aliases": [
+      "이봉창 의사"
+    ],
+    "era": "일제강점기",
+    "state": "해당 없음",
+    "roles": [
+      "독립운동가"
+    ],
+    "fields": [
+      "독립운동"
+    ],
+    "active_period": {
+      "start": 1924,
+      "end": 1932
+    },
+    "achievements": [
+      "일본에서 막일을 하며 지내다가 상하이로 건너가 한인애국단에 들어갔다.",
+      "1932년 1월 도쿄에서 일왕을 향해 수류탄을 던졌으나 뜻을 이루지 못하고 순국했다."
+    ],
+    "related_events": [
+      "이봉창 의거",
+      "한인애국단"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '이봉창'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0044475"
+      }
+    ],
+    "confusable_ids": [
+      "yun-bong-gil",
+      "an-jung-geun",
+      "gim-gu",
+      "yu-gwan-sun"
+    ]
+  },
+  {
+    "id": "hong-beom-do",
+    "name": "홍범도",
+    "aliases": [
+      "홍범도 장군"
+    ],
+    "era": "일제강점기",
+    "state": "해당 없음",
+    "roles": [
+      "독립운동가"
+    ],
+    "fields": [
+      "독립운동",
+      "군사"
+    ],
+    "active_period": {
+      "start": 1907,
+      "end": 1937
+    },
+    "achievements": [
+      "1907년 의병을 일으켜 일본군과 싸웠다.",
+      "대한독립군을 이끌고 1920년 봉오동에서 일본군을 크게 무찔렀다.",
+      "같은 해 청산리 전투에도 참여했다.",
+      "1937년 카자흐스탄으로 강제 이주되었다."
+    ],
+    "related_events": [
+      "봉오동 전투",
+      "청산리 대첩",
+      "정미의병"
+    ],
+    "exam_count": 0,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '홍범도'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0064093"
+      }
+    ],
+    "confusable_ids": [
+      "gim-jwa-jin",
+      "ji-cheong-cheon",
+      "heo-wi"
+    ]
+  },
+  {
+    "id": "gim-jwa-jin",
+    "name": "김좌진",
+    "aliases": [
+      "김좌진 장군",
+      "백야 김좌진"
+    ],
+    "era": "일제강점기",
+    "state": "해당 없음",
+    "roles": [
+      "독립운동가"
+    ],
+    "fields": [
+      "독립운동",
+      "군사"
+    ],
+    "active_period": {
+      "start": 1915,
+      "end": 1930
+    },
+    "achievements": [
+      "대한광복회에 참여해 군자금을 모았다.",
+      "북로군정서를 이끌고 1920년 청산리에서 일본군을 크게 무찔렀다.",
+      "1925년 신민부를 조직하고 성동사관학교를 세웠다."
+    ],
+    "related_events": [
+      "청산리 대첩",
+      "대한광복회",
+      "신민부",
+      "북로군정서"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '김좌진'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0010528"
+      }
+    ],
+    "confusable_ids": [
+      "hong-beom-do",
+      "ji-cheong-cheon",
+      "bak-sang-jin"
+    ]
+  },
+  {
+    "id": "sin-chae-ho",
+    "name": "신채호",
+    "aliases": [
+      "단재",
+      "단재 신채호"
+    ],
+    "era": "일제강점기",
+    "state": "해당 없음",
+    "roles": [
+      "학자·사상가",
+      "독립운동가",
+      "사회운동가"
+    ],
+    "fields": [
+      "학문",
+      "독립운동",
+      "사회운동"
+    ],
+    "active_period": {
+      "start": 1905,
+      "end": 1936
+    },
+    "achievements": [
+      "대한매일신보 주필로 일본의 침략을 비판했다.",
+      "「독사신론」과 『조선상고사』를 써서 민족주의 역사학의 바탕을 닦았다.",
+      "김원봉의 요청으로 의열단의 「조선 혁명 선언」을 지었다.",
+      "이순신과 을지문덕 등 나라를 구한 영웅의 전기를 썼다."
+    ],
+    "related_events": [
+      "대한매일신보",
+      "조선 혁명 선언",
+      "조선상고사",
+      "독사신론",
+      "신민회",
+      "국채 보상 운동"
+    ],
+    "exam_count": 1,
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전 '신채호'",
+        "url": "https://encykorea.aks.ac.kr/Article/E0033432"
+      }
+    ],
+    "confusable_ids": [
+      "baek-nam-un",
+      "yang-gi-tak",
+      "gim-won-bong"
     ]
   }
 ]

@@ -1,4 +1,4 @@
-# combine.py — 6단계: 속성 점수와 글 점수를 합쳐 최종 119×119 점수표를 만든다.
+# combine.py — 6단계: 속성 점수와 글 점수를 합쳐 최종 인물 수×인물 수 점수표를 만든다.
 # 최종 = 속성 0.8 + 글 0.2 → 나올 수 있는 최댓값(1.08)이 99점이 되게 바꾼다. 정답 자신은 100점.
 # 절대평가: 모든 정답에 같은 기준을 쓴다. 정답과 입력을 바꿔도 점수가 같다.
 # 사용법: python combine.py            → scores.json 저장
@@ -43,7 +43,7 @@ def final_scores(attr, text):
 
 def build_scores():
     figs = load_figures()
-    ids, tab = tables()
+    ids, tab = tables(("sroberta",))
     return figs, ids, final_scores(attribute_scores(figs, ids), text_scores_abs(tab["lsa"], tab["sroberta"]))
 
 

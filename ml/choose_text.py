@@ -18,10 +18,11 @@ MIXES = [("bm25", "sroberta"), ("bm25", "bge"), ("lsa", "sroberta"), ("sroberta"
 RRF_K = 60
 
 
-def tables():
+def tables(aliases=BASE[2:]):
+    """글 방법별 점수 표. aliases로 필요한 임베딩 모델만 고를 수 있다(점수표는 sroberta만 쓴다)."""
     ids, _, X = build_matrix(build())
     t = {"bm25": cosine_rows(X), "lsa": cosine_rows(lsa(X, 25)[0])}
-    for alias in BASE[2:]:
+    for alias in aliases:
         eids, M = build_embed(alias)
         assert eids == ids
         t[alias] = cosine_rows(M)
