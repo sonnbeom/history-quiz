@@ -65,27 +65,27 @@ test('구경만 하면 DB에 쓰지 않는다', async () => {
   expect(await env.DB.prepare('SELECT COUNT(*) n FROM attempts').first('n')).toBe(before)
 })
 
-test('오답마다 힌트가 다섯 개까지 열리고, 몇 번 틀려도 끝나지 않는다', async () => {
+test('오답마다 힌트가 열리고 다섯 번 틀리면 끝난다', async () => {
   const p = client()
-  for (let i = 1; i <= 12; i++) {
+  for (let i = 1; i <= 4; i++) {
     const { json } = await p.guess(WRONG[i])
     expect(json).toMatchObject({ status: 'playing' })
-    expect(json.hints.length).toBe(Math.min(5, i + 1))
+    expect(json.hints.length).toBe(i + 1)
     expect(json.answer).toBeUndefined()
     expect(json.attempts.at(-1).no).toBe(i)
   }
   expect((await p.call('/ranking?date=' + TODAY)).status).toBe(403)
-  const { json } = await p.call('/give-up', { date: TODAY, round: 1 })
+  const { json } = await p.guess(WRONG[5])
   expect(json).toMatchObject({ status: 'gave_up', answer: { id: ANSWER } })
   expect((await p.guess(ANSWER)).status).toBe(409)
   expect((await p.guess(WRONG[1])).status).toBe(200) // 이미 낸 인물은 전에 낸 결과
-  expect((await p.call('/today')).json).toMatchObject({ status: 'gave_up', attempts: { length: 12 } })
+  expect((await p.call('/today')).json).toMatchObject({ status: 'gave_up', attempts: { length: 5 } })
 })
 
-test('여러 번 틀린 뒤에도 맞힐 수 있다', async () => {
+test('다섯 번째에 맞혀도 맞힌 것이다', async () => {
   const p = client()
-  for (const id of WRONG.slice(0, 12)) await p.guess(id)
-  expect((await p.guess(ANSWER)).json).toMatchObject({ status: 'solved', attempts: { length: 13 } })
+  for (const id of WRONG.slice(0, 4)) await p.guess(id)
+  expect((await p.guess(ANSWER)).json.status).toBe('solved')
 })
 
 test('맞히면 끝나고 전체 순위를 볼 수 있다', async () => {
@@ -114,7 +114,7 @@ test('옛 기록은 첫 인물의 기록으로 옮겨진다', () => {
   expect(moved[1]).toEqual([{ player_id: 'old', date: '2026-12-30', round: 1, status: 'solved', attempt_count: 2, finished_at: 't2' }])
 })
 
-test('끝난 뒤 다음 인물에 도전하고, 포기하면 연속 기록이 끊긴다', async () => {
+test('끝난 뒤 다음 인물에 도전하고, 못 맞히면 연속 기록이 끊긴다', async () => {
   const p = client()
   await p.call('/today')
   expect((await p.call('/today?round=2')).status).toBe(409)
@@ -133,7 +133,6 @@ test('끝난 뒤 다음 인물에 도전하고, 포기하면 연속 기록이 �
   const third = await extra(3)
   const wrong = WRONG.filter((id) => id !== third)
   for (const id of wrong.slice(0, 5)) await p.guess(id, TODAY, 3)
-  await p.call('/give-up', { date: TODAY, round: 3 })
   expect((await p.call('/today')).json).toMatchObject({ round: 3, status: 'gave_up', solved: 2, streak: 0, answer: { id: third } })
   expect((await p.call('/today?round=5')).status).toBe(409)
   expect((await p.call('/today?round=4')).json).toMatchObject({ status: 'playing', solved: 2, streak: 0 })
@@ -192,10 +191,10 @@ test('동시에 내도 번호가 겹치지 않는다', async () => {
   const p = client()
   await p.call('/today')
   const all = await Promise.all([...WRONG.slice(0, 8), WRONG[0]].map((id) => p.guess(id)))
-  expect(all.every((r) => r.status === 200)).toBe(true)
+  expect(all.every((r) => r.status === 200 || r.status === 409)).toBe(true)
   const { json } = await p.call('/today')
-  expect(json.attempts.map((a: any) => a.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
-  expect(json.status).toBe('playing')
+  expect(json.attempts.map((a: any) => a.no)).toEqual([1, 2, 3, 4, 5]) // 한꺼번에 내도 다섯 번까지만
+  expect(json.status).toBe('gave_up')
 })
 
 test('잘못된 요청은 400', async () => {
@@ -242,7 +241,6 @@ test('관리자 현황: 열쇠가 있어야 보인다', async () => {
   await client().call('/give-up', { date: TODAY, round: 1 }) // 이름을 안 대고 포기한 사람도 센다
   const quitter = client()
   for (const id of WRONG.slice(0, 5)) await quitter.guess(id)
-  await quitter.call('/give-up', { date: TODAY, round: 1 })
 
   const after = await read()
   const [a, b] = [before.days[0], after.days[0]]

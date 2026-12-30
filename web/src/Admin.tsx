@@ -10,9 +10,8 @@ const percent = (n: number, all: number) => (all ? `${Math.round((n / all) * 100
 function Detail({ day }: { day: AdminDay }) {
   const count = (from: number, to = from) => day.solved.filter((s) => s.tries >= from && s.tries <= to).reduce((s, x) => s + x.people, 0)
   const rows: [string, number][] = [
-    ...Array.from({ length: 9 }, (_, i): [string, number] => [`${i + 1}번`, count(i + 1)]),
-    ['10번 이상', count(10, Infinity)],
-    ['포기', day.gave_up],
+    ...Array.from({ length: 5 }, (_, i): [string, number] => [`${i + 1}번`, count(i + 1)]),
+    ['못 맞힘', day.gave_up],
     ['푸는 중', day.players - sum(day) - day.gave_up],
   ]
   const max = Math.max(1, ...rows.map(([, n]) => n))
@@ -138,12 +137,12 @@ export default function Admin() {
                 <div><dt>지금까지</dt><dd>{stats.players}명</dd></div>
                 <div><dt>이틀 이상</dt><dd>{stats.returned}명</dd></div>
               </dl>
-              <p className="src">이름을 하나라도 내거나 포기한 사람만 셉니다. 12월 30일의 포기에는 다섯 번 제한이 있을 때 못 맞힌 사람도 들어 있습니다. 구경만 한 사람은 빠지고, 다른 기기나 브라우저로 들어오면 따로 셉니다. 준비된 마지막 문제는 {stats.last_puzzle ? dayText(stats.last_puzzle) : '없음'}입니다.</p>
+              <p className="src">이름을 하나라도 내거나 포기한 사람만 셉니다. 못 맞힘에는 포기도 들어갑니다. 구경만 한 사람은 빠지고, 다른 기기나 브라우저로 들어오면 따로 셉니다. 준비된 마지막 문제는 {stats.last_puzzle ? dayText(stats.last_puzzle) : '없음'}입니다.</p>
             </section>
             <section className="leaf">
               <h2>날짜별</h2>
               <div className="scroll"><table className="days">
-                <thead><tr><th>날짜</th><th>인물</th><th>푼 사람</th><th>맞힘</th><th>포기</th><th>평균 시도</th><th>최다 맞힘</th></tr></thead>
+                <thead><tr><th>날짜</th><th>인물</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th><th>최다 맞힘</th></tr></thead>
                 <tbody>
                   {stats.days.map((d) => (
                     <tr key={d.date} className={d === day ? 'new' : undefined}>
