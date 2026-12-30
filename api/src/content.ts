@@ -12,6 +12,15 @@ const column = new Map(scores.ids.map((id, i) => [id, i]))
 export const figureIds = scores.ids
 export const isFigure = (id: unknown): id is string => typeof id === 'string' && column.has(id)
 
+const squash = (s: string) => s.replace(/\(.*?\)/g, '').replace(/[^\p{L}\p{N}]/gu, '')
+const everyName = [...figures.values()].flatMap((f) => [f.name, ...f.aliases]).map(squash).filter((n) => n.length >= 2)
+
+/** 명부에 있는 이름이나 별칭이 들어 있는지. 사이에 띄어쓰기나 기호를 넣어도 찾는다. */
+export function mentionsFigure(text: string) {
+  const t = text.replace(/[^\p{L}\p{N}]/gu, '')
+  return everyName.some((n) => t.includes(n))
+}
+
 export function hintTexts(answerId: string): string[] {
   return [...hints[answerId]!].sort((a, b) => a.level - b.level).map((h) => h.text)
 }

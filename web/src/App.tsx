@@ -5,6 +5,7 @@ import { byId, portrait, SHADOW, type Name } from './figures'
 import { dayText, heat } from './format'
 import { GuessForm } from './GuessForm'
 import { paintBg } from './ilwolobongdo'
+import { Messages } from './Messages'
 import { Tries } from './Tries'
 
 /** 받침이 있으면 '이'를 붙인다: 장수왕이라오, 김구라오 */
@@ -63,6 +64,7 @@ export function App() {
   const [busy, setBusy] = useState(false)
   const [all, setAll] = useState<api.Scored[] | null>(null)
   const [full, setFull] = useState(false)
+  const [talk, setTalk] = useState(false)
   const rules = useRef<HTMLDialogElement>(null)
 
   const load = useCallback(async () => {
@@ -133,6 +135,7 @@ export function App() {
         <div className="wrap">
           <h1>뉘시오</h1>
           <p>{state && dayText(state.date)}</p>
+          <button aria-haspopup="dialog" onClick={() => setTalk(true)}><span className="wide">만든 이에게 </span>한마디</button>
           <button aria-haspopup="dialog" onClick={() => rules.current?.showModal()}>노는 법</button>
         </div>
       </header>
@@ -151,9 +154,10 @@ export function App() {
             <>
               {state.status === 'playing' ? (
                 <GuessForm
-                  key={`${state.date}/${state.round}`} round={state.round}
+                  key={`${state.date}/${state.round}`} round={state.round} streak={state.streak}
                   tried={new Set(state.attempts.map((a) => a.figure_id).filter((id) => byId.has(id)))}
                   left={5 - state.attempts.length} busy={busy} message={message} onGuess={guess} onMessage={setMessage}
+                  onGiveUp={() => void act(() => api.giveUp(state.date, state.round), () => {})}
                 />
               ) : (
                 <Done
@@ -177,11 +181,12 @@ export function App() {
           <li>날마다 우리 역사 속 인물 한 사람이 정체를 숨기고 찾아오오.</li>
           <li>이름을 대면 그 인물과 얼마나 닮았는지 100점 만점으로 일러 주오.</li>
           <li>틀릴 때마다 실마리를 하나씩 내어 주오.</li>
-          <li>기회는 인물마다 다섯 번이오. 다 쓰면 정체를 밝히고 그날 놀이는 끝나오.</li>
-          <li>알아맞히면 곧바로 다음 인물에 도전할 수 있소.</li>
+          <li>기회는 인물마다 다섯 번이오. 다 쓰거나 포기하면 정체를 밝히오.</li>
+          <li>한 인물이 끝나면 곧바로 다음 인물에 도전할 수 있소. 내리 알아본 기록은 못 맞히면 끊기오.</li>
         </ul>
         <button className="go" onClick={() => rules.current?.close()}>알겠소</button>
       </dialog>
+      {talk && <Messages onClose={() => setTalk(false)} />}
       <footer className="pad">
         <div className="wrap">
           <p>한국교육과정평가원·국사편찬위원회와 관계없이 한 개인이 만든 것이오.</p>

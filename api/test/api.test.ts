@@ -25,6 +25,7 @@ beforeAll(async () => {
   await env.DB.prepare("INSERT INTO attempts VALUES ('old','2026-12-30',1,'sejong','t1'),('old','2026-12-30',2,'gim-gu','t2')").run()
   await env.DB.prepare("INSERT INTO results VALUES ('old','2026-12-30','solved',2,'t2')").run()
   await run('0002_rounds.sql')
+  await run('0003_messages.sql')
   moved = [(await env.DB.prepare('SELECT * FROM attempts').all()).results, (await env.DB.prepare('SELECT * FROM results').all()).results]
   await env.DB.batch([env.DB.prepare('DELETE FROM attempts'), env.DB.prepare('DELETE FROM results')])
   await env.DB.prepare('INSERT INTO daily_puzzle VALUES (?,?),(?,?),(?,?)')
@@ -52,7 +53,7 @@ function client() {
 
 test('시작: 힌트 하나, 정답 정보는 새지 않는다', async () => {
   const { text, json, res } = await client().call('/today')
-  expect(json).toEqual({ date: TODAY, round: 1, status: 'playing', attempts: [], hints: [hints[ANSWER][0]!.text] })
+  expect(json).toEqual({ date: TODAY, round: 1, solved: 0, streak: 0, status: 'playing', attempts: [], hints: [hints[ANSWER][0]!.text] })
   expect(text).not.toContain('세조')
   expect(res.headers.get('cache-control')).toBe('no-store')
   expect(res.headers.get('set-cookie')).toMatch(/HttpOnly; Secure; SameSite=Lax/)
@@ -113,7 +114,7 @@ test('옛 기록은 첫 인물의 기록으로 옮겨진다', () => {
   expect(moved[1]).toEqual([{ player_id: 'old', date: '2026-12-30', round: 1, status: 'solved', attempt_count: 2, finished_at: 't2' }])
 })
 
-test('맞히면 다음 인물에 도전하고, 못 맞히면 그날은 끝난다', async () => {
+test('끝난 뒤 다음 인물에 도전하고, 못 맞히면 연속 기록이 끊긴다', async () => {
   const p = client()
   await p.call('/today')
   expect((await p.call('/today?round=2')).status).toBe(409)
@@ -122,20 +123,41 @@ test('맞히면 다음 인물에 도전하고, 못 맞히면 그날은 끝난다
   expect((await p.call('/today?round=3')).status).toBe(409)
   const { json, text } = await p.call('/today?round=2')
   const second = await extra(2)
-  expect(json).toEqual({ date: TODAY, round: 2, status: 'playing', attempts: [], hints: [(hints as any)[second][0].text] })
+  expect(json).toEqual({ date: TODAY, round: 2, solved: 1, streak: 1, status: 'playing', attempts: [], hints: [(hints as any)[second][0].text] })
   expect(text).not.toContain(figures.find((f) => f.id === second)!.name)
   expect((await p.call(`/ranking?date=${TODAY}&round=2`)).status).toBe(403)
   expect((await p.guess(ANSWER, TODAY, 2)).json).toMatchObject({ round: 2, status: 'playing', attempts: { length: 1 } }) // 앞 정답도 댈 수 있다
   expect((await p.call('/today')).json).toMatchObject({ round: 2, attempts: { length: 1 } }) // 새로고침하면 하던 차례
-  expect((await p.guess(second, TODAY, 2)).json).toMatchObject({ status: 'solved', answer: { id: second } })
+  expect((await p.guess(second, TODAY, 2)).json).toMatchObject({ status: 'solved', solved: 2, streak: 2, answer: { id: second } })
   await p.call('/today?round=3')
   const third = await extra(3)
   const wrong = WRONG.filter((id) => id !== third)
   for (const id of wrong.slice(0, 5)) await p.guess(id, TODAY, 3)
-  expect((await p.call('/today')).json).toMatchObject({ round: 3, status: 'gave_up', answer: { id: third } })
-  expect((await p.call('/today?round=4')).status).toBe(409)
+  expect((await p.call('/today')).json).toMatchObject({ round: 3, status: 'gave_up', solved: 2, streak: 0, answer: { id: third } })
+  expect((await p.call('/today?round=5')).status).toBe(409)
+  expect((await p.call('/today?round=4')).json).toMatchObject({ status: 'playing', solved: 2, streak: 0 })
+  expect((await p.guess(await extra(4), TODAY, 4)).json).toMatchObject({ status: 'solved', solved: 3, streak: 1 })
   expect((await p.call(`/ranking?date=${TODAY}&round=3`)).json[0].figure_id).toBe(third)
   expect((await p.call('/today?round=1')).json).toMatchObject({ round: 1, status: 'solved' })
+})
+
+test('포기하면 정답을 보고 다음 인물로 넘어간다', async () => {
+  const p = client()
+  const giveUp = (round: unknown, date = TODAY) => p.call('/give-up', { date, round })
+  await p.call('/today')
+  expect((await giveUp(2)).status).toBe(409) // 앞 인물이 안 끝났다
+  const { json } = await giveUp(1) // 한 번도 안 대고 포기
+  expect(json).toMatchObject({ status: 'gave_up', solved: 0, streak: 0, attempts: [], answer: { id: ANSWER } })
+  expect((await p.guess(ANSWER)).status).toBe(409)
+  await p.call('/today?round=2')
+  const second = await extra(2)
+  await p.guess(second, TODAY, 2)
+  expect((await giveUp(2)).json).toMatchObject({ status: 'solved', streak: 1 }) // 맞힌 것은 포기로 안 바뀐다
+  await p.call('/today?round=3')
+  await giveUp(3)
+  expect((await p.call('/today')).json).toMatchObject({ round: 3, status: 'gave_up', solved: 1, streak: 0 }) // 새로고침해도 그대로
+  for (const r of [0, 'x', null]) expect((await giveUp(r)).status).toBe(400)
+  expect((await giveUp(1, '2027-01-03')).status).toBe(400)
 })
 
 test('다음 인물은 모두에게 같고, 겹치지 않으며, 곧 나올 인물은 빠진다', async () => {
@@ -216,6 +238,7 @@ test('관리자 현황: 열쇠가 있어야 보인다', async () => {
   await winner.guess(ANSWER)
   await winner.call('/today?round=2')
   await winner.guess(await extra(2), TODAY, 2) // 둘째 인물 기록은 첫 인물 통계에 섞이지 않는다
+  await client().call('/give-up', { date: TODAY, round: 1 }) // 이름을 안 대고 포기한 사람도 센다
   const quitter = client()
   for (const id of WRONG.slice(0, 5)) await quitter.guess(id)
 
@@ -224,9 +247,68 @@ test('관리자 현황: 열쇠가 있어야 보인다', async () => {
   expect(b).toMatchObject({ date: TODAY, name: '세조' })
   expect(after.upcoming).toEqual([{ date: '2027-01-03', name: '김구' }])
   expect(after.days.map((d: any) => d.date)).toEqual([TODAY, '2027-01-01'])
-  expect(after.players - before.players).toBe(2)
-  expect([b.players - a.players, b.guesses - a.guesses, b.gave_up - a.gave_up]).toEqual([2, 8, 1])
+  expect(after.players - before.players).toBe(3)
+  expect([b.players - a.players, b.guesses - a.guesses, b.gave_up - a.gave_up]).toEqual([3, 8, 2])
   expect(b.best).toBeGreaterThanOrEqual(2)
   const two = (d: any) => d.solved.find((s: any) => s.tries === 2)?.people ?? 0
   expect(two(b) - two(a)).toBe(1)
+})
+
+test('한마디: 공개 글만 남에게 보이고, 비공개 글은 관리자만 본다', async () => {
+  const admin = async (path: string, key = 'k1', body?: unknown) => {
+    const res = await app.request('https://localhost/api/admin' + path, {
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      ...(body !== undefined && { method: 'POST', body: JSON.stringify(body) }),
+    }, { ...env, ADMIN_KEY: 'k1' })
+    return { status: res.status, json: (await res.json()) as any }
+  }
+  const p = client()
+  const send = (body: unknown, is_public: unknown = true, nickname: unknown = '벗') => p.call('/messages', { nickname, body, is_public })
+  const seen = async () => (await client().call('/messages')).json.messages.map((m: any) => m.body)
+
+  expect((await send('재미있소')).json).toEqual({ show_from: TODAY })
+  expect((await send('비밀이오', false)).status).toBe(200)
+  // 정답이든 아니든 인물 이름이 들면 내일부터 보인다
+  expect((await send('오늘 답은 세 조')).json).toEqual({ show_from: '2027-01-03' })
+  expect((await send('김구 좋아하오', true, '')).json).toEqual({ show_from: '2027-01-03' })
+  expect(await seen()).toEqual(['재미있소'])
+  expect((await client().call('/messages')).text).not.toContain('player')
+
+  for (const bad of ['', ' \n ', 'ㅋ'.repeat(301), 3, null]) expect((await send(bad)).status).toBe(400)
+  expect((await send('글', 'yes')).status).toBe(400)
+  expect((await send('글', true, '가'.repeat(13))).status).toBe(400)
+  expect((await send('글', true, '만든 이')).status).toBe(400)
+
+  expect((await send('다섯째')).status).toBe(200)
+  expect((await send('여섯째')).status).toBe(429)
+
+  expect((await admin('/messages', 'k2')).status).toBe(401)
+  const all = (await admin('/messages')).json
+  expect(all.map((m: any) => m.body)).toEqual(['다섯째', '김구 좋아하오', '오늘 답은 세 조', '비밀이오', '재미있소'])
+  expect(all[1].nickname).toBe('이름 모를 벗')
+  expect(all[3].is_public).toBe(false)
+
+  const id = all[4].id
+  expect((await admin(`/messages/${id}`, 'k2', { hidden: true })).status).toBe(401)
+  expect((await admin(`/messages/${id}`, 'k1', { hidden: true })).status).toBe(200)
+  expect((await admin('/messages/9999', 'k1', { hidden: true })).status).toBe(404)
+  expect(await seen()).toEqual(['다섯째'])
+  await admin(`/messages/${id}`, 'k1', { hidden: false })
+  vi.setSystemTime('2027-01-02T15:00:00Z')
+  expect(await seen()).toEqual(['다섯째', '김구 좋아하오', '오늘 답은 세 조', '재미있소'])
+})
+
+test('한마디는 다섯 개씩 쪽으로 나뉜다', async () => {
+  await env.DB.prepare('DELETE FROM messages').run()
+  expect((await client().call('/messages')).json).toEqual({ messages: [], page: 1, pages: 1 })
+  for (let i = 0; i < 11; i++) expect((await client().call('/messages', { nickname: '', body: `글${i}`, is_public: true })).status).toBe(200)
+  const page = async (n: number) => {
+    const { json } = await client().call('/messages?page=' + n)
+    return [json.page, json.pages, json.messages.map((m: any) => m.body)]
+  }
+  expect(await page(1)).toEqual([1, 3, ['글10', '글9', '글8', '글7', '글6']])
+  expect(await page(2)).toEqual([2, 3, ['글5', '글4', '글3', '글2', '글1']])
+  expect(await page(3)).toEqual([3, 3, ['글0']])
+  expect((await page(99))[0]).toBe(3)
+  for (const bad of ['0', '-1', '1.5', 'abc']) expect((await client().call('/messages?page=' + bad)).status).toBe(400)
 })

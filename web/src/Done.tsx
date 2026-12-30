@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { GameState } from './api'
 import { download, makeCard } from './card'
-import { about, bestRank, dayText, kstToday, shareText, streak, untilMidnight } from './format'
+import { about, bestRank, dayText, kstToday, shareText } from './format'
 
 interface Props {
   state: GameState
@@ -27,7 +27,6 @@ export function Done({ state, full, busy, message, onToggleFull, onNext, onNewDa
   }, [])
   const solved = state.status === 'solved'
   const over = kstToday() !== state.date
-  const more = solved && !over
 
   async function save() {
     setSaving(true)
@@ -62,21 +61,21 @@ export function Done({ state, full, busy, message, onToggleFull, onNext, onNewDa
     <section className="leaf" id="done">
       <h2>{a.name}</h2>
       <p className="sub">{about(a)}</p>
+      {state.streak >= 2 && <p className="streak">내리 {state.streak}명을 알아보았소!</p>}
       <dl>
         <div><dt>{solved ? '알아본 때' : '댄 이름'}</dt><dd>{state.attempts.length}번{solved && '째'}</dd></div>
         <div><dt>으뜸 순위</dt><dd>{bestRank(state)}</dd></div>
-        {more
-          ? <div><dt>오늘 알아본 이</dt><dd>{streak(state)}명</dd></div>
-          : <div><dt>새 인물{!over && '까지'}</dt><dd>{over ? '오셨소' : untilMidnight()}</dd></div>}
+        <div><dt>오늘 알아본 이</dt><dd>{state.solved}명</dd></div>
       </dl>
       <ul>{a.achievements.map((t) => <li key={t}>{t}</li>)}</ul>
       <p className="src">
         출처: {a.sources.map((s, i) => <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></span>)}
       </p>
       <div className="under">
-        {over && <button className="go" onClick={onNewDay}>{dayText(kstToday())} 인물 만나기</button>}
-        {more && <button className="go" disabled={busy} onClick={onNext}>다음 인물에 도전하기</button>}
-        <button className={over || more ? undefined : 'go'} disabled={busy} onClick={onToggleFull}>{full ? '댄 이름만 보기' : '모든 순위 보기'}</button>
+        {over
+          ? <button className="go" onClick={onNewDay}>{dayText(kstToday())} 인물 만나기</button>
+          : <button className="go" disabled={busy} onClick={onNext}>다음 인물에 도전하기</button>}
+        <button disabled={busy} onClick={onToggleFull}>{full ? '댄 이름만 보기' : '모든 순위 보기'}</button>
         <button onClick={share}>소문내기</button>
         <button disabled={saving} onClick={save}>그림 간직하기</button>
         <label className="ck"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />그림에 정체 숨기기</label>

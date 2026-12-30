@@ -42,30 +42,35 @@ async function pickExtra(db: D1Database, date: string) {
   return pool[Math.floor(Math.random() * pool.length)] ?? null
 }
 
-/** 그날 이 사람이 마지막으로 이름을 댄 차례. 아직 없으면 1 */
+/** 그날 이 사람이 마지막으로 이름을 대거나 포기한 차례. 아직 없으면 1 */
 export async function currentRound(db: D1Database, player: string, date: string) {
-  return (await db.prepare('SELECT MAX(round) AS n FROM attempts WHERE player_id = ? AND date = ?').bind(player, date).first<number>('n')) ?? 1
+  return (await db.prepare(`SELECT MAX(round) AS n FROM (SELECT round FROM attempts WHERE player_id = ?1 AND date = ?2
+     UNION ALL SELECT round FROM results WHERE player_id = ?1 AND date = ?2)`).bind(player, date).first<number>('n')) ?? 1
 }
 
-/** 첫 인물이거나 바로 앞 인물을 맞혔으면 도전할 수 있다. */
+/** 첫 인물이거나 바로 앞 인물이 끝났으면(맞힘·못 맞힘·포기) 도전할 수 있다. */
 export async function canPlay(db: D1Database, player: string, date: string, round: number) {
   if (round === 1) return true
-  return !!(await db.prepare("SELECT 1 AS ok FROM results WHERE player_id = ? AND date = ? AND round = ? AND status = 'solved'").bind(player, date, round - 1).first())
+  return !!(await db.prepare('SELECT 1 AS ok FROM results WHERE player_id = ? AND date = ? AND round = ?').bind(player, date, round - 1).first())
 }
 
 export async function loadState(db: D1Database, player: string, date: string, round: number, answerId: string): Promise<GameState> {
   const [tries, result] = await db.batch<Record<string, unknown>>([
     db.prepare('SELECT attempt_no, figure_id FROM attempts WHERE player_id = ? AND date = ? AND round = ? ORDER BY attempt_no').bind(player, date, round),
-    db.prepare('SELECT status FROM results WHERE player_id = ? AND date = ? AND round = ?').bind(player, date, round),
+    db.prepare('SELECT round, status FROM results WHERE player_id = ? AND date = ? AND round <= ? ORDER BY round DESC').bind(player, date, round),
   ])
   const rows = tries!.results as { attempt_no: number; figure_id: string }[]
-  const status = (result!.results[0]?.status as Status | undefined) ?? 'playing'
+  const finished = result!.results as { round: number; status: Status }[]
+  const status = finished.find((r) => r.round === round)?.status ?? 'playing'
+  const broken = finished.findIndex((r) => r.status !== 'solved')
   const ranked = new Map(rankAll(answerId).map((r) => [r.figure_id, r]))
   const wrong = rows.filter((r) => r.figure_id !== answerId).length
   const done = status !== 'playing'
   return {
     date,
     round,
+    solved: finished.filter((r) => r.status === 'solved').length,
+    streak: broken < 0 ? finished.length : broken,
     status,
     attempts: rows.map((r) => ({ no: r.attempt_no, ...ranked.get(r.figure_id)! })),
     hints: hintTexts(answerId).slice(0, done ? MAX_HINTS : Math.min(MAX_HINTS, wrong + 1)),
@@ -99,4 +104,16 @@ export async function saveAttempt(db: D1Database, player: string, date: string, 
     )
     .bind(player, date, answerId, now, MAX_TRIES, round)
   await db.batch([insert, finish])
+}
+
+/** 아직 안 끝난 인물을 포기로 끝낸다. 이름을 한 번도 안 댔어도 된다. */
+export async function giveUp(db: D1Database, player: string, date: string, round: number) {
+  await db
+    .prepare(
+      `INSERT INTO results (player_id, date, round, status, attempt_count, finished_at)
+       SELECT ?1, ?2, ?3, 'gave_up', COUNT(*), ?4 FROM attempts WHERE player_id = ?1 AND date = ?2 AND round = ?3
+       ON CONFLICT DO NOTHING`,
+    )
+    .bind(player, date, round, new Date().toISOString())
+    .run()
 }

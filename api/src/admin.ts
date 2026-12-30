@@ -11,15 +11,16 @@ export async function isAdmin(header: string | undefined, key: string | undefine
   return a.reduce((diff, v, i) => diff | (v ^ b[i]!), 0) === 0
 }
 
-/** 날짜별 이용 현황. 이름을 하나라도 낸 사람만 센다. 오늘 정답과 다가올 문제도 들어 있으니 열쇠를 확인한 뒤에만 부른다. */
+/** 날짜별 이용 현황. 이름을 하나라도 내거나 포기한 사람만 센다. 오늘 정답과 다가올 문제도 들어 있으니 열쇠를 확인한 뒤에만 부른다. */
 export async function adminStats(db: D1Database): Promise<AdminStats> {
   const today = kstDate()
+  const played = '(SELECT player_id, date, 1 AS guess FROM attempts UNION ALL SELECT player_id, date, 0 FROM results)'
   const [puzzles, tries, results, people, best] = await db.batch<any>([
     db.prepare('SELECT date, figure_id FROM daily_puzzle ORDER BY date'),
-    db.prepare('SELECT date, COUNT(DISTINCT player_id) AS players, COUNT(*) AS guesses FROM attempts GROUP BY date'),
+    db.prepare(`SELECT date, COUNT(DISTINCT player_id) AS players, SUM(guess) AS guesses FROM ${played} GROUP BY date`),
     db.prepare('SELECT date, status, attempt_count AS n, COUNT(*) AS people FROM results WHERE round = 1 GROUP BY date, status, attempt_count'),
-    db.prepare('SELECT COUNT(*) AS players, COALESCE(SUM(days > 1), 0) AS returned FROM (SELECT COUNT(DISTINCT date) AS days FROM attempts GROUP BY player_id)'),
-    db.prepare("SELECT date, MAX(round) AS n FROM results WHERE status = 'solved' GROUP BY date"),
+    db.prepare(`SELECT COUNT(*) AS players, COALESCE(SUM(days > 1), 0) AS returned FROM (SELECT COUNT(DISTINCT date) AS days FROM ${played} GROUP BY player_id)`),
+    db.prepare("SELECT date, MAX(n) AS n FROM (SELECT date, COUNT(*) AS n FROM results WHERE status = 'solved' GROUP BY date, player_id) GROUP BY date"),
   ])
   const byDate = new Map(tries!.results.map((t) => [t.date, t]))
   const bestOf = new Map(best!.results.map((r) => [r.date, r.n]))

@@ -1,5 +1,5 @@
 // 프론트도 이 파일의 타입을 가져다 쓴다.
-/** gave_up은 다섯 번 안에 못 맞힌 것 */
+/** gave_up은 다섯 번 안에 못 맞혔거나 포기한 것 */
 export type Status = 'playing' | 'solved' | 'gave_up'
 
 export interface Scored {
@@ -28,6 +28,10 @@ export interface GameState {
   date: string
   /** 그날 몇째 인물인지. 1이 오늘의 인물 */
   round: number
+  /** 그날 이 차례까지 알아본 인물 수 */
+  solved: number
+  /** 이 차례까지 내리 알아본 수. 못 맞히거나 포기하면 0 */
+  streak: number
   status: Status
   attempts: Attempt[]
   /** 열린 힌트의 문장만. 출처 제목에는 정답 이름이 있어서 절대 넣지 않는다 */
@@ -41,9 +45,9 @@ export interface AdminDay {
   name: string
   players: number
   guesses: number
-  /** 첫 인물을 못 맞힌 사람 */
+  /** 첫 인물을 못 맞혔거나 포기한 사람 */
   gave_up: number
-  /** 한 사람이 그날 이어서 맞힌 인물 수 중 가장 많은 것 */
+  /** 한 사람이 그날 맞힌 인물 수 중 가장 많은 것 */
   best: number
   /** 첫 인물을 몇 번 만에 맞혔는지와 그 사람 수 */
   solved: { tries: number; people: number }[]
@@ -58,4 +62,23 @@ export interface AdminStats {
   days: AdminDay[]
   /** 내일부터의 문제 */
   upcoming: { date: string; name: string }[]
+}
+
+export interface Message {
+  id: number
+  nickname: string
+  body: string
+  date: string
+}
+
+export interface MessagePage {
+  messages: Message[]
+  page: number
+  pages: number
+}
+
+export interface AdminMessage extends Message {
+  is_public: boolean
+  /** 관리자가 가려서 남에게 보이지 않는 글 */
+  hidden: boolean
 }

@@ -66,8 +66,8 @@ dt{font-size:14px;color:var(--soft)}dd{margin:0;font-size:27px;font-weight:700;l
 .src{font-size:14px;color:var(--soft)}
 footer{background:var(--deep);color:#d5def0;font-size:14px;padding-block:22px}
 footer p{margin:0 0 4px}
-#rules{margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink);padding:28px}
-#rules::backdrop{background:rgb(10 20 42/.72)}
+#rules,.pop{margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink);padding:28px}
+#rules::backdrop,.pop::backdrop{background:rgb(10 20 42/.72)}
 #rules ul{margin:0 0 20px;padding-left:20px;word-break:keep-all}#rules li{margin-bottom:8px}#rules li::marker{color:var(--red)}
 #rules .go{width:100%}
 button:disabled{opacity:.6;cursor:default}
@@ -86,3 +86,15 @@ details summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:10px}
 .dist td:nth-child(n){width:auto;border:0;text-align:left;padding:3px 6px}
 .dist td:nth-child(3){width:64px;text-align:right}
 .dist i{display:block;height:18px;background:var(--blue);border-radius:0 4px 4px 0}
+@media(max-width:560px){header .wrap{gap:8px}header button{padding:0 11px}header button .wide{display:none}}
+.say-form{display:grid;gap:6px}.say-form label{font-weight:600}.say-form p{margin:0}
+.say-form .ck{font-weight:400}.say-form .row .go{flex:1}
+textarea{width:100%;font:inherit;padding:10px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;resize:vertical}
+.pop h3{font:400 22px/1.2 "Yeon Sung","Batang",serif;margin:18px 0 0;padding-top:16px;border-top:2px solid var(--ink)}
+.notes{list-style:none;margin:0;padding:0}.notes li{padding:10px 0;border-bottom:1px solid var(--line)}.notes small{color:var(--soft)}
+.notes li>p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.notes .off{opacity:.55}
+.pages{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.foot{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-top:8px}.foot #msg{margin:0;padding-top:10px}.foot>button{flex:none}
+.ask{width:min(380px,calc(100vw - 32px))}.ask p{margin:0 0 18px;word-break:keep-all}.ask .row button{flex:1}
+.streak{margin:0 0 12px;color:var(--red);font-weight:700}
+#ask form .go,.foot>button{flex:none;width:118px;min-height:50px;padding:0}

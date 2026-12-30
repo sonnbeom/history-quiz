@@ -3,7 +3,8 @@ import { getCookie, setCookie } from 'hono/cookie'
 import { adminStats, isAdmin } from './admin'
 import { isFigure, rankAll } from './content'
 import { isOpenDate, kstDate } from './date'
-import { canPlay, currentRound, loadState, puzzleOf, saveAttempt } from './game'
+import { allMessages, hideMessage, publicMessages, readDraft, saveMessage } from './messages'
+import { canPlay, currentRound, giveUp, loadState, puzzleOf, saveAttempt } from './game'
 
 type Env = { Bindings: { DB: D1Database; ADMIN_KEY?: string } }
 const app = new Hono<Env>().basePath('/api')
@@ -21,7 +22,7 @@ function player(c: Context<Env>) {
   return id
 }
 
-const fail = (c: Context<Env>, status: 400 | 401 | 403 | 409 | 503, error: string) => c.json({ error }, status)
+const fail = (c: Context<Env>, status: 400 | 401 | 403 | 404 | 409 | 429 | 503, error: string) => c.json({ error }, status)
 const NO_PUZZLE = '아직 인물이 당도하지 않았소.'
 
 async function body(c: Context<Env>): Promise<Record<string, unknown>> {
@@ -47,7 +48,7 @@ function roundOf(v: unknown, fallback: number) {
 }
 
 const BAD_ROUND = '그런 차례는 없소.'
-const LOCKED = '앞 인물을 알아본 뒤에 만날 수 있소.'
+const LOCKED = '앞 인물을 마친 뒤에 만날 수 있소.'
 const NO_MORE = '오늘은 더 모실 인물이 없소.'
 
 app.get('/today', async (c) => {
@@ -79,6 +80,20 @@ app.post('/guess', async (c) => {
   return c.json(state)
 })
 
+app.post('/give-up', async (c) => {
+  const b = await body(c)
+  const { date } = b
+  const round = roundOf(b.round, 1)
+  if (!isOpenDate(date)) return fail(c, 400, '이미 지나간 인물이오.')
+  if (!round) return fail(c, 400, BAD_ROUND)
+  const id = player(c)
+  if (!(await canPlay(c.env.DB, id, date, round))) return fail(c, 409, LOCKED)
+  const answer = await puzzleOf(c.env.DB, date, round)
+  if (!answer) return fail(c, 503, NO_PUZZLE)
+  await giveUp(c.env.DB, id, date, round)
+  return c.json(await loadState(c.env.DB, id, date, round, answer))
+})
+
 app.get('/ranking', async (c) => {
   const date = c.req.query('date')
   const round = roundOf(c.req.query('round'), 1)
@@ -93,8 +108,36 @@ app.get('/ranking', async (c) => {
   return c.json(rankAll(answer))
 })
 
-app.get('/admin/stats', async (c) => {
+app.get('/messages', async (c) => {
+  const page = Number(c.req.query('page') ?? 1)
+  if (!Number.isSafeInteger(page) || page < 1) return fail(c, 400, '잘못된 요청이오.')
+  return c.json(await publicMessages(c.env.DB, page))
+})
+
+app.post('/messages', async (c) => {
+  const draft = readDraft(await body(c))
+  if (typeof draft === 'string') return fail(c, 400, draft)
+  const showFrom = await saveMessage(c.env.DB, player(c), draft)
+  if (!showFrom) return fail(c, 429, '오늘은 한마디를 더 받을 수 없소. 내일 다시 들러 주시오.')
+  return c.json({ show_from: showFrom })
+})
+
+app.use('/admin/*', async (c, next) => {
   if (!(await isAdmin(c.req.header('authorization'), c.env.ADMIN_KEY))) return fail(c, 401, '열쇠가 맞지 않소.')
+  await next()
+})
+
+app.get('/admin/messages', async (c) => c.json(await allMessages(c.env.DB)))
+
+app.post('/admin/messages/:id', async (c) => {
+  const { hidden } = await body(c)
+  const id = Number(c.req.param('id'))
+  if (!Number.isSafeInteger(id) || typeof hidden !== 'boolean') return fail(c, 400, '잘못된 요청이오.')
+  if (!(await hideMessage(c.env.DB, id, hidden))) return fail(c, 404, '없는 글이오.')
+  return c.json({ ok: true })
+})
+
+app.get('/admin/stats', async (c) => {
   return c.json(await adminStats(c.env.DB))
 })
 

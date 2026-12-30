@@ -5,6 +5,8 @@ interface Props {
   tried: Set<string>
   /** 오늘 몇째 인물인지 */
   round: number
+  /** 내리 알아본 수 */
+  streak: number
   /** 남은 기회 */
   left: number
   busy: boolean
@@ -12,12 +14,14 @@ interface Props {
   /** 저장까지 끝나면 true. 실패하면 입력한 이름을 지우지 않는다. */
   onGuess: (f: Name) => Promise<boolean>
   onMessage: (m: string) => void
+  onGiveUp: () => void
 }
 
-export function GuessForm({ tried, round, left, busy, message, onGuess, onMessage }: Props) {
+export function GuessForm({ tried, round, streak, left, busy, message, onGuess, onMessage, onGiveUp }: Props) {
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   const [cur, setCur] = useState(0)
+  const ask = useRef<HTMLDialogElement>(null)
   const form = useRef<HTMLFormElement>(null)
   const hits = search(text)
   const shown = open && hits.length > 0
@@ -68,7 +72,7 @@ export function GuessForm({ tried, round, left, busy, message, onGuess, onMessag
   return (
     <section className="leaf" id="ask">
       <h2><label htmlFor="q">뉘신지 맞혀 보시오</label></h2>
-      <p className="left">{round > 1 && `오늘의 ${round}번째 인물이오. `}{left === 1 ? '마지막 기회요.' : `기회가 ${left}번 남았소.`}</p>
+      <p className="left">{round > 1 && `오늘의 ${round}번째 인물이오. `}{streak >= 2 && `내리 ${streak}명을 알아보았소. `}{left === 1 ? '마지막 기회요.' : `기회가 ${left}번 남았소.`}</p>
       <form ref={form} onSubmit={submit} autoComplete="off">
         <div className="row">
           <input
@@ -90,7 +94,19 @@ export function GuessForm({ tried, round, left, busy, message, onGuess, onMessag
           ))}
         </ul>
       </form>
-      <p id="msg" role="status">{message}</p>
+      <div className="foot">
+        <p id="msg" role="status">{message}</p>
+        <button aria-haspopup="dialog" disabled={busy} onClick={() => ask.current?.showModal()}>포기</button>
+      </div>
+      <dialog className="leaf pop ask" ref={ask} aria-labelledby="gt">
+        <h2 id="gt">기브업하겠소?</h2>
+        <p>포기하면 정체를 밝히고, 다음 인물로 넘어갈 수 있소.{streak > 0 && ` 내리 알아본 ${streak}명의 기록은 끊기오.`}</p>
+        <div className="row">
+          {/* 창이 열리면 첫 버튼이 선택되므로, 엔터를 잘못 눌러도 포기되지 않게 앞에 둔다. */}
+          <button onClick={() => ask.current?.close()}>더 풀겠소</button>
+          <button className="go" onClick={() => { ask.current?.close(); onGiveUp() }}>그리하겠소</button>
+        </div>
+      </dialog>
     </section>
   )
 }

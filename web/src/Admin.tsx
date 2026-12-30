@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import type { AdminDay, AdminStats } from '../../api/src/types'
+import type { AdminDay, AdminMessage, AdminStats } from '../../api/src/types'
 import { dayText } from './format'
 
 const KEY = 'nwisio-admin'
@@ -25,6 +25,47 @@ function Detail({ day }: { day: AdminDay }) {
           ))}
         </tbody>
       </table>
+    </section>
+  )
+}
+
+function Notes({ adminKey }: { adminKey: string }) {
+  const [list, setList] = useState<AdminMessage[] | null>(null)
+  const [error, setError] = useState('')
+  const headers = { authorization: `Bearer ${encodeURIComponent(adminKey)}`, 'content-type': 'application/json' }
+
+  async function load() {
+    try {
+      const res = await fetch('/api/admin/messages', { headers })
+      if (!res.ok) throw new Error()
+      setList((await res.json()) as AdminMessage[])
+      setError('')
+    } catch {
+      setError('한마디를 불러오지 못했습니다.')
+    }
+  }
+  useEffect(() => void load(), [])
+
+  async function toggle(m: AdminMessage) {
+    const res = await fetch(`/api/admin/messages/${m.id}`, { method: 'POST', headers, body: JSON.stringify({ hidden: !m.hidden }) }).catch(() => null)
+    if (!res?.ok) return setError('바꾸지 못했습니다. 다시 눌러 주세요.')
+    await load()
+  }
+
+  return (
+    <section className="leaf">
+      <h2>받은 한마디</h2>
+      {error && <p role="alert">{error}</p>}
+      {list && !list.length && <p>아직 받은 글이 없습니다.</p>}
+      <ul className="notes">
+        {list?.map((m) => (
+          <li key={m.id} className={m.hidden ? 'off' : undefined}>
+            <b>{m.nickname}</b> <small>{dayText(m.date)} · {!m.is_public ? '비공개' : m.hidden ? '가림' : '공개'}</small>
+            <p>{m.body}</p>
+            {m.is_public && <button onClick={() => void toggle(m)}>{m.hidden ? '다시 보이기' : '가리기'}</button>}
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -96,12 +137,12 @@ export default function Admin() {
                 <div><dt>지금까지</dt><dd>{stats.players}명</dd></div>
                 <div><dt>이틀 이상</dt><dd>{stats.returned}명</dd></div>
               </dl>
-              <p className="src">이름을 하나라도 낸 사람만 셉니다. 구경만 한 사람은 빠지고, 다른 기기나 브라우저로 들어오면 따로 셉니다. 준비된 마지막 문제는 {stats.last_puzzle ? dayText(stats.last_puzzle) : '없음'}입니다.</p>
+              <p className="src">이름을 하나라도 내거나 포기한 사람만 셉니다. 못 맞힘에는 포기도 들어갑니다. 구경만 한 사람은 빠지고, 다른 기기나 브라우저로 들어오면 따로 셉니다. 준비된 마지막 문제는 {stats.last_puzzle ? dayText(stats.last_puzzle) : '없음'}입니다.</p>
             </section>
             <section className="leaf">
               <h2>날짜별</h2>
               <div className="scroll"><table className="days">
-                <thead><tr><th>날짜</th><th>인물</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th><th>최다 연속</th></tr></thead>
+                <thead><tr><th>날짜</th><th>인물</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th><th>최다 맞힘</th></tr></thead>
                 <tbody>
                   {stats.days.map((d) => (
                     <tr key={d.date} className={d === day ? 'new' : undefined}>
@@ -113,6 +154,7 @@ export default function Admin() {
               </table></div>
             </section>
             {day && <Detail day={day} />}
+            <Notes adminKey={key} />
             <section className="leaf">
               <h2>다가올 인물</h2>
               <details>
