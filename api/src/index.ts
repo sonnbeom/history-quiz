@@ -1,10 +1,11 @@
 import { Hono, type Context } from 'hono'
 import { getCookie, setCookie } from 'hono/cookie'
+import { adminStats, isAdmin } from './admin'
 import { isFigure, rankAll } from './content'
 import { isOpenDate, kstDate } from './date'
 import { giveUp, loadState, puzzleOf, saveAttempt } from './game'
 
-type Env = { Bindings: { DB: D1Database } }
+type Env = { Bindings: { DB: D1Database; ADMIN_KEY?: string } }
 const app = new Hono<Env>().basePath('/api')
 
 const COOKIE = 'player'
@@ -20,7 +21,7 @@ function player(c: Context<Env>) {
   return id
 }
 
-const fail = (c: Context<Env>, status: 400 | 403 | 409 | 503, error: string) => c.json({ error }, status)
+const fail = (c: Context<Env>, status: 400 | 401 | 403 | 409 | 503, error: string) => c.json({ error }, status)
 const NO_PUZZLE = '아직 인물이 당도하지 않았소.'
 
 async function body(c: Context<Env>): Promise<Record<string, unknown>> {
@@ -79,6 +80,11 @@ app.get('/ranking', async (c) => {
   const state = await loadState(c.env.DB, player(c), date, answer)
   if (state.status === 'playing') return fail(c, 403, '놀이를 끝낸 뒤에 볼 수 있소.')
   return c.json(rankAll(answer))
+})
+
+app.get('/admin/stats', async (c) => {
+  if (!(await isAdmin(c.req.header('authorization'), c.env.ADMIN_KEY))) return fail(c, 401, '열쇠가 맞지 않소.')
+  return c.json(await adminStats(c.env.DB))
 })
 
 app.notFound((c) => c.json({ error: '없는 주소요.' }, 404))

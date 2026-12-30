@@ -3,7 +3,7 @@
   "name": "nwisio",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "../web/dist", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "../web/dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
   "d1_databases": [
     // id는 비밀이 아니다. 계정 로그인이 있어야 쓸 수 있다.
     { "binding": "DB", "database_name": "nwisio", "database_id": "7550bbe8-bb64-46ba-91bc-6699b41b56ab", "migrations_dir": "migrations" }

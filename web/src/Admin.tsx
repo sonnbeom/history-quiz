@@ -1,0 +1,122 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import type { AdminDay, AdminStats } from '../../api/src/types'
+import { dayText } from './format'
+
+const KEY = 'nwisio-admin'
+const sum = (d: AdminDay) => d.solved.reduce((s, x) => s + x.people, 0)
+const average = (d: AdminDay) => (sum(d) ? (d.solved.reduce((s, x) => s + x.tries * x.people, 0) / sum(d)).toFixed(1) : '-')
+const percent = (n: number, all: number) => (all ? `${Math.round((n / all) * 100)}%` : '-')
+
+function Detail({ day }: { day: AdminDay }) {
+  const count = (from: number, to = from) => day.solved.filter((s) => s.tries >= from && s.tries <= to).reduce((s, x) => s + x.people, 0)
+  const rows: [string, number][] = [
+    ...Array.from({ length: 9 }, (_, i): [string, number] => [`${i + 1}번`, count(i + 1)]),
+    ['10번 이상', count(10, Infinity)],
+    ['포기', day.gave_up],
+    ['푸는 중', day.players - sum(day) - day.gave_up],
+  ]
+  const max = Math.max(1, ...rows.map(([, n]) => n))
+  return (
+    <section className="leaf">
+      <h2>{dayText(day.date)} 몇 번 만에 맞혔나</h2>
+      <table className="dist">
+        <tbody>
+          {rows.map(([label, n]) => (
+            <tr key={label}><th scope="row">{label}</th><td><i style={{ width: `${(n / max) * 100}%` }} /></td><td>{n}명</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+export default function Admin() {
+  const [key, setKey] = useState(() => localStorage.getItem(KEY) ?? '')
+  const [text, setText] = useState('')
+  const [stats, setStats] = useState<AdminStats | null>(null)
+  const [error, setError] = useState('')
+  const [date, setDate] = useState('')
+
+  const load = useCallback(async (k: string) => {
+    setError('')
+    try {
+      const res = await fetch('/api/admin/stats', { headers: { authorization: `Bearer ${encodeURIComponent(k)}` } })
+      if (res.status === 401) {
+        localStorage.removeItem(KEY)
+        setKey('')
+        setStats(null)
+        return setError('열쇠가 맞지 않습니다.')
+      }
+      if (!res.ok) throw new Error()
+      setStats((await res.json()) as AdminStats)
+      localStorage.setItem(KEY, k)
+      setKey(k)
+    } catch {
+      setError('불러오지 못했습니다. 다시 눌러 주세요.')
+    }
+  }, [])
+  useEffect(() => {
+    document.title = '뉘시오 관리'
+    if (key) void load(key)
+  }, []) // 처음 한 번만
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (text.trim()) void load(text.trim())
+  }
+  function leave() {
+    localStorage.removeItem(KEY)
+    setKey('')
+    setText('')
+    setStats(null)
+  }
+
+  const day = stats?.days.find((d) => d.date === date) ?? stats?.days[0]
+  return (
+    <>
+      <header className="pad"><div className="wrap">
+        <h1>뉘시오</h1><p>관리</p>
+        {stats && <button onClick={() => void load(key)}>새로고침</button>}
+        {stats && <button onClick={leave}>나가기</button>}
+      </div></header>
+      <main className="pad"><div className="adm">
+        {error && <p className="leaf" role="alert">{error}</p>}
+        {!stats ? (
+          <section className="leaf">
+            <h2><label htmlFor="key">관리자 열쇠</label></h2>
+            <form className="row" onSubmit={submit}>
+              <input id="key" type="password" autoComplete="current-password" value={text} onChange={(e) => setText(e.target.value)} />
+              <button className="go">들어가기</button>
+            </form>
+          </section>
+        ) : (
+          <>
+            <section className="leaf">
+              <dl>
+                <div><dt>오늘 푼 사람</dt><dd>{stats.days.find((d) => d.date === stats.today)?.players ?? 0}명</dd></div>
+                <div><dt>지금까지</dt><dd>{stats.players}명</dd></div>
+                <div><dt>이틀 이상</dt><dd>{stats.returned}명</dd></div>
+              </dl>
+              <p className="src">이름을 하나라도 낸 사람만 셉니다. 구경만 한 사람은 빠지고, 다른 기기나 브라우저로 들어오면 따로 셉니다. 준비된 마지막 문제는 {stats.last_puzzle ? dayText(stats.last_puzzle) : '없음'}입니다.</p>
+            </section>
+            <section className="leaf">
+              <h2>날짜별</h2>
+              <div className="scroll"><table className="days">
+                <thead><tr><th>날짜</th><th>푼 사람</th><th>맞힘</th><th>포기</th><th>평균 시도</th><th>인물</th></tr></thead>
+                <tbody>
+                  {stats.days.map((d) => (
+                    <tr key={d.date} className={d === day ? 'new' : undefined}>
+                      <td><button aria-pressed={d === day} onClick={() => setDate(d.date)}>{dayText(d.date)}</button></td>
+                      <td>{d.players}</td><td>{sum(d)} ({percent(sum(d), d.players)})</td><td>{d.gave_up}</td><td>{average(d)}</td><td>{d.name ?? '비공개'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table></div>
+            </section>
+            {day && <Detail day={day} />}
+          </>
+        )}
+      </div></main>
+    </>
+  )
+}

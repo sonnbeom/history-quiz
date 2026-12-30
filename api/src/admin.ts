@@ -1,0 +1,42 @@
+import { answerOf } from './content'
+import { kstDate } from './date'
+import type { AdminStats } from './types'
+
+const digest = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))
+
+/** 관리자 열쇠가 맞는지. 비교 시간으로 열쇠를 짐작하지 못하게 해시끼리 끝까지 비교한다. */
+export async function isAdmin(header: string | undefined, key: string | undefined) {
+  if (!key || !header?.startsWith('Bearer ')) return false
+  const [a, b] = await Promise.all([digest(header.slice(7)), digest(key)])
+  return a.reduce((diff, v, i) => diff | (v ^ b[i]!), 0) === 0
+}
+
+/** 날짜별 이용 현황. 이름을 하나라도 낸 사람만 센다. 관리자도 문제를 풀 수 있게 오늘 정답은 넣지 않는다. */
+export async function adminStats(db: D1Database): Promise<AdminStats> {
+  const today = kstDate()
+  const [puzzles, tries, results, people, last] = await db.batch<any>([
+    db.prepare('SELECT date, figure_id FROM daily_puzzle WHERE date <= ? ORDER BY date DESC').bind(today),
+    db.prepare('SELECT date, COUNT(DISTINCT player_id) AS players, COUNT(*) AS guesses FROM attempts GROUP BY date'),
+    db.prepare('SELECT date, status, attempt_count AS n, COUNT(*) AS people FROM results GROUP BY date, status, attempt_count'),
+    db.prepare('SELECT COUNT(*) AS players, COALESCE(SUM(days > 1), 0) AS returned FROM (SELECT COUNT(DISTINCT date) AS days FROM attempts GROUP BY player_id)'),
+    db.prepare('SELECT MAX(date) AS date FROM daily_puzzle'),
+  ])
+  const byDate = new Map(tries!.results.map((t) => [t.date, t]))
+  return {
+    today,
+    last_puzzle: last!.results[0].date,
+    players: people!.results[0].players,
+    returned: people!.results[0].returned,
+    days: puzzles!.results.map(({ date, figure_id }) => {
+      const mine = results!.results.filter((r) => r.date === date)
+      return {
+        date,
+        name: date < today ? answerOf(figure_id).name : null,
+        players: byDate.get(date)?.players ?? 0,
+        guesses: byDate.get(date)?.guesses ?? 0,
+        gave_up: mine.filter((r) => r.status === 'gave_up').reduce((s, r) => s + r.people, 0),
+        solved: mine.filter((r) => r.status === 'solved').map((r) => ({ tries: r.n, people: r.people })),
+      }
+    }),
+  }
+}

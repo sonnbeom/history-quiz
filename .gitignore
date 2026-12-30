@@ -5,6 +5,7 @@ ml/__pycache__/
 ml/year_curve.png
 ml/embeddings/
 node_modules/
+.dev.vars
 dist/
 .wrangler/
 # 정답 순서. 절대 커밋하지 않는다

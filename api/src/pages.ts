@@ -4,6 +4,7 @@ import app from './index'
 
 interface Env {
   DB: D1Database
+  ADMIN_KEY?: string
   ASSETS: Fetcher
 }
 

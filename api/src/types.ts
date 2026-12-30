@@ -33,3 +33,23 @@ export interface GameState {
   /** 끝난 문제에만 있다 */
   answer?: Answer
 }
+
+export interface AdminDay {
+  date: string
+  /** 오늘 문제는 null */
+  name: string | null
+  players: number
+  guesses: number
+  gave_up: number
+  /** 몇 번 만에 맞혔는지와 그 사람 수 */
+  solved: { tries: number; people: number }[]
+}
+
+export interface AdminStats {
+  today: string
+  last_puzzle: string | null
+  players: number
+  /** 이틀 이상 푼 사람 */
+  returned: number
+  days: AdminDay[]
+}

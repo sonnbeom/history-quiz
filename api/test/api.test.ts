@@ -126,3 +126,30 @@ test('편집 메모는 화면에 나가지 않고 업적은 남는다', () => {
   }
   expect(answerOf('choe-chung-heon').achievements.join()).toContain('권력을 잡았다')
 })
+
+test('관리자 현황: 열쇠가 있어야 보이고, 오늘 정답은 새지 않는다', async () => {
+  const stats = (key?: string, over = {}) =>
+    app.request('https://localhost/api/admin/stats', { headers: key ? { authorization: `Bearer ${key}` } : {} }, { ...env, ADMIN_KEY: 'k1', ...over })
+  expect((await stats()).status).toBe(401)
+  expect((await stats('k2')).status).toBe(401)
+  expect((await stats('undefined', { ADMIN_KEY: undefined })).status).toBe(401) // 열쇠를 안 정했으면 아무도 못 본다
+  const read = async () => (await (await stats('k1')).json()) as any
+  const before = await read()
+
+  const winner = client()
+  await winner.guess(WRONG[0])
+  await winner.guess(ANSWER)
+  const quitter = client()
+  for (const id of WRONG.slice(0, 5)) await quitter.guess(id)
+  await quitter.reveal()
+
+  const after = await read()
+  const [a, b] = [before.days[0], after.days[0]]
+  expect(b).toMatchObject({ date: TODAY, name: null })
+  expect(JSON.stringify(after)).not.toContain('세조')
+  expect(after.days.map((d: any) => d.date)).toEqual([TODAY, '2027-01-01']) // 내일 문제는 없다
+  expect(after.players - before.players).toBe(2)
+  expect([b.players - a.players, b.guesses - a.guesses, b.gave_up - a.gave_up]).toEqual([2, 7, 1])
+  const two = (d: any) => d.solved.find((s: any) => s.tries === 2)?.people ?? 0
+  expect(two(b) - two(a)).toBe(1)
+})
