@@ -26,7 +26,7 @@
 - 1단계는 DB 없이 시작해도 되지만, 회원·닉네임·로그를 넣을 예정이라 D1은 일찍 붙인다.
 - 탈락한 대안: GitHub Pages(서버 없음), Firebase(함수 유료), Render 등의 Python 서버(무료는 잠듦).
 
-- **주소(2026-12-29):** `nwisio.pages.dev`. 처음에는 Workers에 올렸는데 주소가 `nwisio.nwisio.workers.dev`로 이름이 두 번 들어가서 Pages로 옮겼다(`pages/`, `tools/build_pages.js`). 무료이고 DB와 API 코드는 같다. 한계: Cloudflare는 새 프로젝트에 Workers를 권하므로 도메인을 사면 Workers로 돌아가는 것도 검토한다. 도메인은 가비아 등에서 사서 붙일 수 있다.
+- **주소(2026-12-30):** `nwisio.com`(가비아에서 구입, Pages에 연결). 처음 주소는 `nwisio.pages.dev`. 처음에는 Workers에 올렸는데 주소가 `nwisio.nwisio.workers.dev`로 이름이 두 번 들어가서 Pages로 옮겼다(`pages/`, `tools/build_pages.js`). 무료이고 DB와 API 코드는 같다. 한계: Cloudflare는 새 프로젝트에 Workers를 권하므로 도메인을 사면 Workers로 돌아가는 것도 검토한다. 도메인은 가비아 등에서 사서 붙일 수 있다.
 - **정답 순서 백업(2026-12-29):** 사용자 PC의 gitignore된 파일에 둔다. 공개 저장소에는 올리지 않는다. 한계: PC가 고장 나면 백업도 사라진다.
 
 ## 기술 스택

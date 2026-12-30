@@ -1,5 +1,5 @@
 {
-  // 배포용(nwisio.pages.dev). 로컬 실행과 D1 명령은 api/wrangler.jsonc를 쓴다.
+  // 배포용(nwisio.com, nwisio.pages.dev). 로컬 실행과 D1 명령은 api/wrangler.jsonc를 쓴다.
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "nwisio",
   "pages_build_output_dir": "dist",
