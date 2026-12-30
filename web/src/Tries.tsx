@@ -57,11 +57,11 @@ export function Tries({ state, all, busy, onReveal }: Props) {
           ) : sure ? (
             <>
               <p>정체를 들으면 오늘 놀이는 끝나오.</p>
-              <button className="go" disabled={busy} onClick={onReveal}>정체 듣기</button>
-              <button onClick={() => setAskedAt(-1)}>더 겨루기</button>
+              <button className="go" disabled={busy} onClick={onReveal}>정답 보겠소</button>
+              <button onClick={() => setAskedAt(-1)}>더 풀겠소</button>
             </>
           ) : (
-            <button onClick={() => setAskedAt(attempts.length)}>정체 묻기</button>
+            <button onClick={() => setAskedAt(attempts.length)}>모르겠소, 알려 주시오</button>
           )}
         </div>
       )}

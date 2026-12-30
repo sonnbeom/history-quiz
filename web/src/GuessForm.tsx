@@ -71,7 +71,7 @@ export function GuessForm({ tried, busy, message, onGuess, onMessage }: Props) {
             aria-expanded={shown} aria-activedescendant={shown ? `opt${cur}` : undefined}
             value={text} onChange={(e) => type(e.target.value)} onKeyDown={key}
           />
-          <button className="go" disabled={busy}>아뢰기</button>
+          <button className="go" disabled={busy}>이 사람이오</button>
         </div>
         <ul id="list" role="listbox" aria-label="인물" hidden={!shown}>
           {shown && hits.map((f, i) => (
