@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
 import type { GameState } from './api'
 import { download, makeCard } from './card'
-import { about, bestRank, dayText, kstToday, shareText, untilMidnight } from './format'
+import { about, bestRank, dayText, kstToday, shareText, streak, untilMidnight } from './format'
 
 interface Props {
   state: GameState
   full: boolean
   busy: boolean
+  message: string
   onToggleFull: () => void
+  /** 그날의 다음 인물 */
   onNext: () => void
+  /** 새날의 첫 인물 */
+  onNewDay: () => void
 }
 
-export function Done({ state, full, busy, onToggleFull, onNext }: Props) {
+export function Done({ state, full, busy, message, onToggleFull, onNext, onNewDay }: Props) {
   const a = state.answer!
   const [hide, setHide] = useState(true)
   const [note, setNote] = useState('')
@@ -23,12 +27,13 @@ export function Done({ state, full, busy, onToggleFull, onNext }: Props) {
   }, [])
   const solved = state.status === 'solved'
   const over = kstToday() !== state.date
+  const more = solved && !over
 
   async function save() {
     setSaving(true)
     setNote('그림을 그리는 중이오.')
     try {
-      download(await makeCard(state, hide), `뉘시오_${state.date}.png`)
+      download(await makeCard(state, hide), `뉘시오_${state.date}${state.round > 1 ? `_${state.round}` : ''}.png`)
       setNote('그림을 간직하였소.')
     } catch {
       setNote('그림을 간직하지 못하였소.')
@@ -60,19 +65,22 @@ export function Done({ state, full, busy, onToggleFull, onNext }: Props) {
       <dl>
         <div><dt>{solved ? '알아본 때' : '댄 이름'}</dt><dd>{state.attempts.length}번{solved && '째'}</dd></div>
         <div><dt>으뜸 순위</dt><dd>{bestRank(state)}</dd></div>
-        <div><dt>다음 인물{!over && '까지'}</dt><dd>{over ? '오셨소' : untilMidnight()}</dd></div>
+        {more
+          ? <div><dt>오늘 알아본 이</dt><dd>{streak(state)}명</dd></div>
+          : <div><dt>새 인물{!over && '까지'}</dt><dd>{over ? '오셨소' : untilMidnight()}</dd></div>}
       </dl>
       <ul>{a.achievements.map((t) => <li key={t}>{t}</li>)}</ul>
       <p className="src">
         출처: {a.sources.map((s, i) => <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></span>)}
       </p>
       <div className="under">
-        {over && <button className="go" onClick={onNext}>{dayText(kstToday())} 인물 만나기</button>}
-        <button className={over ? undefined : 'go'} disabled={busy} onClick={onToggleFull}>{full ? '댄 이름만 보기' : '모든 순위 보기'}</button>
+        {over && <button className="go" onClick={onNewDay}>{dayText(kstToday())} 인물 만나기</button>}
+        {more && <button className="go" disabled={busy} onClick={onNext}>다음 인물에 도전하기</button>}
+        <button className={over || more ? undefined : 'go'} disabled={busy} onClick={onToggleFull}>{full ? '댄 이름만 보기' : '모든 순위 보기'}</button>
         <button onClick={share}>소문내기</button>
         <button disabled={saving} onClick={save}>그림 간직하기</button>
         <label className="ck"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />그림에 정체 숨기기</label>
-        <p role="status">{note}</p>
+        <p role="status">{message || note}</p>
       </div>
     </section>
   )

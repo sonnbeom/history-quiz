@@ -22,12 +22,16 @@ export function bestRank(state: GameState) {
   return ranks.length ? `${Math.min(...ranks)}위` : '없음'
 }
 
+/** 그날 이어서 알아본 인물 수 */
+export const streak = (state: GameState) => state.round - (state.status === 'solved' ? 0 : 1)
+
 export const about = (a: Answer) => [...a.aliases, a.state, period(a.active_period)].join(' · ')
 
 /** 공유할 글. 정답은 넣지 않는다. */
 export const shareText = (state: GameState) =>
   `[뉘시오] ${dayText(state.date)}\n` +
-  (state.status === 'solved' ? `${state.attempts.length}번 만에 알아보았소. 그대는 어떻소?` : '끝내 알아보지 못하였소. 그대는 아시겠소?')
+  (state.round > 1 ? `오늘 ${streak(state)}명을 내리 알아보았소. 그대는 몇이나 알아보겠소?`
+    : state.status === 'solved' ? `${state.attempts.length}번 만에 알아보았소. 그대는 어떻소?` : '끝내 알아보지 못하였소. 그대는 아시겠소?')
 
 /** 순위 단계. 색과 말풍선에 같이 쓴다. */
 export const heat = (rank: number | null) => (rank == null || rank <= 10 ? 'hot' : rank <= 30 ? 'mid' : '')

@@ -26,6 +26,8 @@ export interface Answer {
 
 export interface GameState {
   date: string
+  /** 그날 몇째 인물인지. 1이 오늘의 인물 */
+  round: number
   status: Status
   attempts: Attempt[]
   /** 열린 힌트의 문장만. 출처 제목에는 정답 이름이 있어서 절대 넣지 않는다 */
@@ -39,8 +41,11 @@ export interface AdminDay {
   name: string
   players: number
   guesses: number
+  /** 첫 인물을 못 맞힌 사람 */
   gave_up: number
-  /** 몇 번 만에 맞혔는지와 그 사람 수 */
+  /** 한 사람이 그날 이어서 맞힌 인물 수 중 가장 많은 것 */
+  best: number
+  /** 첫 인물을 몇 번 만에 맞혔는지와 그 사람 수 */
   solved: { tries: number; people: number }[]
 }
 

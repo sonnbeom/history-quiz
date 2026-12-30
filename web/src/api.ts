@@ -26,6 +26,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return data as T
 }
 
-export const today = () => call<GameState>('/today')
-export const guess = (date: string, figure_id: string) => call<GameState>('/guess', { date, figure_id })
-export const ranking = (date: string) => call<Scored[]>('/ranking?date=' + date)
+/** round가 없으면 하던 차례를 준다. */
+export const today = (round?: number) => call<GameState>('/today' + (round ? `?round=${round}` : ''))
+export const guess = (date: string, round: number, figure_id: string) => call<GameState>('/guess', { date, round, figure_id })
+export const ranking = (date: string, round: number) => call<Scored[]>(`/ranking?date=${date}&round=${round}`)

@@ -9,6 +9,7 @@ const hints = hintsJson as Record<string, { level: number; text: string }[]>
 const scores = scoresJson as { ids: string[]; scores: number[][] }
 const column = new Map(scores.ids.map((id, i) => [id, i]))
 
+export const figureIds = scores.ids
 export const isFigure = (id: unknown): id is string => typeof id === 'string' && column.has(id)
 
 export function hintTexts(answerId: string): string[] {

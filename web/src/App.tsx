@@ -87,7 +87,7 @@ export function App() {
       const next = await run()
       setState(next)
       done(next)
-      if (next.status !== 'playing') {
+      if (next.status !== 'playing' || next.round !== state?.round) {
         const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
         scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
       }
@@ -103,16 +103,23 @@ export function App() {
   }
 
   const guess = (f: Name) =>
-    act(() => api.guess(state!.date, f.id), (s) => {
+    act(() => api.guess(state!.date, state!.round, f.id), (s) => {
       const a = s.attempts.find((t) => t.figure_id === f.id)
-      if (a?.rank != null) setMessage(`${f.name}: ${a.score.toFixed(1)}점, ${a.rank}위`)
+      if (s.status === 'playing' && a?.rank != null) setMessage(`${f.name}: ${a.score.toFixed(1)}점, ${a.rank}위`)
+    })
+
+  const next = () =>
+    act(() => api.today(state!.round + 1), () => {
+      setAll(null)
+      setFull(false)
     })
 
   async function toggleFull() {
     if (full || all) return setFull(!full)
+    setMessage('')
     setBusy(true)
     try {
-      setAll(await api.ranking(state!.date))
+      setAll(await api.ranking(state!.date, state!.round))
       setFull(true)
     } catch (e) {
       setMessage((e as Error).message)
@@ -144,11 +151,15 @@ export function App() {
             <>
               {state.status === 'playing' ? (
                 <GuessForm
+                  key={`${state.date}/${state.round}`} round={state.round}
                   tried={new Set(state.attempts.map((a) => a.figure_id).filter((id) => byId.has(id)))}
                   left={5 - state.attempts.length} busy={busy} message={message} onGuess={guess} onMessage={setMessage}
                 />
               ) : (
-                <Done key={state.date} state={state} full={full} busy={busy} onToggleFull={toggleFull} onNext={load} />
+                <Done
+                  key={`${state.date}/${state.round}`} state={state} full={full} busy={busy} message={message}
+                  onToggleFull={toggleFull} onNext={() => void next()} onNewDay={load}
+                />
               )}
               <Hints state={state} />
               <Tries state={state} all={full ? all : null} />
@@ -166,7 +177,8 @@ export function App() {
           <li>날마다 우리 역사 속 인물 한 사람이 정체를 숨기고 찾아오오.</li>
           <li>이름을 대면 그 인물과 얼마나 닮았는지 100점 만점으로 일러 주오.</li>
           <li>틀릴 때마다 실마리를 하나씩 내어 주오.</li>
-          <li>기회는 하루 다섯 번이오. 다 쓰면 정체를 밝히오.</li>
+          <li>기회는 인물마다 다섯 번이오. 다 쓰면 정체를 밝히고 그날 놀이는 끝나오.</li>
+          <li>알아맞히면 곧바로 다음 인물에 도전할 수 있소.</li>
         </ul>
         <button className="go" onClick={() => rules.current?.close()}>알겠소</button>
       </dialog>

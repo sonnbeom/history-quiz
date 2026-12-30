@@ -17,10 +17,11 @@ export async function makeCard(state: GameState, hide: boolean): Promise<Blob> {
   const canvas = document.createElement('canvas')
   const x = canvas.getContext('2d')!
   const result = state.status === 'solved' ? `${state.attempts.length}번 만에 알아봄` : '못 알아봄'
+  const when = dayText(state.date) + (state.round > 1 ? ` · ${state.round}번째 인물` : '')
   const bullets = hide ? ['내가 누군지 아시겠소?'] : a.achievements
 
   // 한글 웹폰트는 글자 묶음별로 받아 오므로 쓸 글자를 미리 불러 둔다.
-  const used = [a.name, about(a), ...bullets, result, dayText(state.date), '뉘시오댄이름명으뜸순위없음?0123456789'].join('')
+  const used = [a.name, about(a), ...bullets, result, when, '뉘시오댄이름명으뜸순위없음?0123456789'].join('')
   await Promise.all([`400 60px ${TITLE}`, `400 22px ${BODY}`, `700 40px ${BODY}`].map((f) => document.fonts.load(f, used))).catch(() => {})
   const img = new Image()
   img.src = hide ? SHADOW : portrait(a.id)
@@ -89,7 +90,7 @@ export async function makeCard(state: GameState, hide: boolean): Promise<Blob> {
     y += 8
   }
   text('뉘시오', 44, H - 40, `400 32px ${TITLE}`)
-  text(dayText(state.date), W - 44, H - 42, `400 20px ${BODY}`, SOFT, 'right')
+  text(when, W - 44, H - 42, `400 20px ${BODY}`, SOFT, 'right')
 
   return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('toBlob'))), 'image/png'))
 }

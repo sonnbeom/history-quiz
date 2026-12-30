@@ -14,13 +14,15 @@ export async function isAdmin(header: string | undefined, key: string | undefine
 /** 날짜별 이용 현황. 이름을 하나라도 낸 사람만 센다. 오늘 정답과 다가올 문제도 들어 있으니 열쇠를 확인한 뒤에만 부른다. */
 export async function adminStats(db: D1Database): Promise<AdminStats> {
   const today = kstDate()
-  const [puzzles, tries, results, people] = await db.batch<any>([
+  const [puzzles, tries, results, people, best] = await db.batch<any>([
     db.prepare('SELECT date, figure_id FROM daily_puzzle ORDER BY date'),
     db.prepare('SELECT date, COUNT(DISTINCT player_id) AS players, COUNT(*) AS guesses FROM attempts GROUP BY date'),
-    db.prepare('SELECT date, status, attempt_count AS n, COUNT(*) AS people FROM results GROUP BY date, status, attempt_count'),
+    db.prepare('SELECT date, status, attempt_count AS n, COUNT(*) AS people FROM results WHERE round = 1 GROUP BY date, status, attempt_count'),
     db.prepare('SELECT COUNT(*) AS players, COALESCE(SUM(days > 1), 0) AS returned FROM (SELECT COUNT(DISTINCT date) AS days FROM attempts GROUP BY player_id)'),
+    db.prepare("SELECT date, MAX(round) AS n FROM results WHERE status = 'solved' GROUP BY date"),
   ])
   const byDate = new Map(tries!.results.map((t) => [t.date, t]))
+  const bestOf = new Map(best!.results.map((r) => [r.date, r.n]))
   const all = puzzles!.results as { date: string; figure_id: string }[]
   return {
     today,
@@ -34,6 +36,7 @@ export async function adminStats(db: D1Database): Promise<AdminStats> {
         name: answerOf(figure_id).name,
         players: byDate.get(date)?.players ?? 0,
         guesses: byDate.get(date)?.guesses ?? 0,
+        best: bestOf.get(date) ?? 0,
         gave_up: mine.filter((r) => r.status === 'gave_up').reduce((s, r) => s + r.people, 0),
         solved: mine.filter((r) => r.status === 'solved').map((r) => ({ tries: r.n, people: r.people })),
       }

@@ -17,7 +17,7 @@ function Detail({ day }: { day: AdminDay }) {
   const max = Math.max(1, ...rows.map(([, n]) => n))
   return (
     <section className="leaf">
-      <h2>{dayText(day.date)} 몇 번 만에 맞혔나</h2>
+      <h2>{dayText(day.date)} 첫 인물을 몇 번 만에 맞혔나</h2>
       <table className="dist">
         <tbody>
           {rows.map(([label, n]) => (
@@ -101,12 +101,12 @@ export default function Admin() {
             <section className="leaf">
               <h2>날짜별</h2>
               <div className="scroll"><table className="days">
-                <thead><tr><th>날짜</th><th>인물</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th></tr></thead>
+                <thead><tr><th>날짜</th><th>인물</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th><th>최다 연속</th></tr></thead>
                 <tbody>
                   {stats.days.map((d) => (
                     <tr key={d.date} className={d === day ? 'new' : undefined}>
                       <td><button aria-pressed={d === day} onClick={() => setDate(d.date)}>{dayText(d.date)}</button></td>
-                      <td>{d.name}</td><td>{d.players}</td><td>{sum(d)} ({percent(sum(d), d.players)})</td><td>{d.gave_up}</td><td>{average(d)}</td>
+                      <td>{d.name}</td><td>{d.players}</td><td>{sum(d)} ({percent(sum(d), d.players)})</td><td>{d.gave_up}</td><td>{average(d)}</td><td>{d.best}명</td>
                     </tr>
                   ))}
                 </tbody>

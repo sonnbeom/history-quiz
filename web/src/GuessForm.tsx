@@ -3,6 +3,8 @@ import { portrait, search, type Name } from './figures'
 
 interface Props {
   tried: Set<string>
+  /** 오늘 몇째 인물인지 */
+  round: number
   /** 남은 기회 */
   left: number
   busy: boolean
@@ -12,7 +14,7 @@ interface Props {
   onMessage: (m: string) => void
 }
 
-export function GuessForm({ tried, left, busy, message, onGuess, onMessage }: Props) {
+export function GuessForm({ tried, round, left, busy, message, onGuess, onMessage }: Props) {
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   const [cur, setCur] = useState(0)
@@ -66,7 +68,7 @@ export function GuessForm({ tried, left, busy, message, onGuess, onMessage }: Pr
   return (
     <section className="leaf" id="ask">
       <h2><label htmlFor="q">뉘신지 맞혀 보시오</label></h2>
-      <p className="left">{left === 1 ? '마지막 기회요.' : `기회가 ${left}번 남았소.`}</p>
+      <p className="left">{round > 1 && `오늘의 ${round}번째 인물이오. `}{left === 1 ? '마지막 기회요.' : `기회가 ${left}번 남았소.`}</p>
       <form ref={form} onSubmit={submit} autoComplete="off">
         <div className="row">
           <input
