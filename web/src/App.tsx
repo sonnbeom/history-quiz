@@ -7,9 +7,15 @@ import { GuessForm } from './GuessForm'
 import { paintBg } from './ilwolobongdo'
 import { Tries } from './Tries'
 
+/** 받침이 있으면 '이'를 붙인다: 장수왕이라오, 김구라오 */
+const josa = (name: string) => {
+  const c = name.replace(/\(.*\)$/, '').trim().charCodeAt(name.replace(/\(.*\)$/, '').trim().length - 1) - 0xac00
+  return c >= 0 && c < 11172 && c % 28 ? '이' : ''
+}
+
 function speech(state: api.GameState | null) {
   if (state?.status === 'solved') return '나를 알아보는구려!'
-  if (state?.status === 'gave_up') return `나는 ${state.answer!.name}라오.`
+  if (state?.status === 'gave_up') return `나는 ${state.answer!.name}${josa(state.answer!.name)}라오.`
   const last = state?.attempts.at(-1)
   if (!last) return '내가 누군지 아시겠소?'
   return { hot: '거의 다 왔소!', mid: '제법 가깝소.', '': '한참 멀었소.' }[heat(last.rank)]
@@ -139,13 +145,13 @@ export function App() {
               {state.status === 'playing' ? (
                 <GuessForm
                   tried={new Set(state.attempts.map((a) => a.figure_id).filter((id) => byId.has(id)))}
-                  busy={busy} message={message} onGuess={guess} onMessage={setMessage}
+                  left={5 - state.attempts.length} busy={busy} message={message} onGuess={guess} onMessage={setMessage}
                 />
               ) : (
                 <Done key={state.date} state={state} full={full} busy={busy} onToggleFull={toggleFull} onNext={load} />
               )}
               <Hints state={state} />
-              <Tries state={state} all={full ? all : null} busy={busy} onReveal={() => void act(() => api.reveal(state.date), () => {})} />
+              <Tries state={state} all={full ? all : null} />
             </>
           )}
         </div>
@@ -160,7 +166,7 @@ export function App() {
           <li>날마다 우리 역사 속 인물 한 사람이 정체를 숨기고 찾아오오.</li>
           <li>이름을 대면 그 인물과 얼마나 닮았는지 100점 만점으로 일러 주오.</li>
           <li>틀릴 때마다 실마리를 하나씩 내어 주오.</li>
-          <li>다섯 번 틀리면 정체를 물을 수 있소. 더 겨루어도 좋소.</li>
+          <li>기회는 하루 다섯 번이오. 다 쓰면 정체를 밝히오.</li>
         </ul>
         <button className="go" onClick={() => rules.current?.close()}>알겠소</button>
       </dialog>

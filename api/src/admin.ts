@@ -11,32 +11,33 @@ export async function isAdmin(header: string | undefined, key: string | undefine
   return a.reduce((diff, v, i) => diff | (v ^ b[i]!), 0) === 0
 }
 
-/** 날짜별 이용 현황. 이름을 하나라도 낸 사람만 센다. 관리자도 문제를 풀 수 있게 오늘 정답은 넣지 않는다. */
+/** 날짜별 이용 현황. 이름을 하나라도 낸 사람만 센다. 오늘 정답과 다가올 문제도 들어 있으니 열쇠를 확인한 뒤에만 부른다. */
 export async function adminStats(db: D1Database): Promise<AdminStats> {
   const today = kstDate()
-  const [puzzles, tries, results, people, last] = await db.batch<any>([
-    db.prepare('SELECT date, figure_id FROM daily_puzzle WHERE date <= ? ORDER BY date DESC').bind(today),
+  const [puzzles, tries, results, people] = await db.batch<any>([
+    db.prepare('SELECT date, figure_id FROM daily_puzzle ORDER BY date'),
     db.prepare('SELECT date, COUNT(DISTINCT player_id) AS players, COUNT(*) AS guesses FROM attempts GROUP BY date'),
     db.prepare('SELECT date, status, attempt_count AS n, COUNT(*) AS people FROM results GROUP BY date, status, attempt_count'),
     db.prepare('SELECT COUNT(*) AS players, COALESCE(SUM(days > 1), 0) AS returned FROM (SELECT COUNT(DISTINCT date) AS days FROM attempts GROUP BY player_id)'),
-    db.prepare('SELECT MAX(date) AS date FROM daily_puzzle'),
   ])
   const byDate = new Map(tries!.results.map((t) => [t.date, t]))
+  const all = puzzles!.results as { date: string; figure_id: string }[]
   return {
     today,
-    last_puzzle: last!.results[0].date,
+    last_puzzle: all.at(-1)?.date ?? null,
     players: people!.results[0].players,
     returned: people!.results[0].returned,
-    days: puzzles!.results.map(({ date, figure_id }) => {
+    days: all.filter((p) => p.date <= today).reverse().map(({ date, figure_id }) => {
       const mine = results!.results.filter((r) => r.date === date)
       return {
         date,
-        name: date < today ? answerOf(figure_id).name : null,
+        name: answerOf(figure_id).name,
         players: byDate.get(date)?.players ?? 0,
         guesses: byDate.get(date)?.guesses ?? 0,
         gave_up: mine.filter((r) => r.status === 'gave_up').reduce((s, r) => s + r.people, 0),
         solved: mine.filter((r) => r.status === 'solved').map((r) => ({ tries: r.n, people: r.people })),
       }
     }),
+    upcoming: all.filter((p) => p.date > today).map((p) => ({ date: p.date, name: answerOf(p.figure_id).name })),
   }
 }

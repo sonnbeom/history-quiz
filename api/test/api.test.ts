@@ -37,12 +37,12 @@ function client() {
     return { status: res.status, text: await res.clone().text(), json: (await res.json()) as any, res }
   }
   const guess = (figure_id: unknown, date = TODAY) => call('/guess', { date, figure_id })
-  return { call, guess, reveal: () => call('/reveal', { date: TODAY }) }
+  return { call, guess, }
 }
 
 test('시작: 힌트 하나, 정답 정보는 새지 않는다', async () => {
   const { text, json, res } = await client().call('/today')
-  expect(json).toEqual({ date: TODAY, status: 'playing', attempts: [], hints: [hints[ANSWER][0]!.text], can_reveal: false })
+  expect(json).toEqual({ date: TODAY, status: 'playing', attempts: [], hints: [hints[ANSWER][0]!.text] })
   expect(text).not.toContain('세조')
   expect(res.headers.get('cache-control')).toBe('no-store')
   expect(res.headers.get('set-cookie')).toMatch(/HttpOnly; Secure; SameSite=Lax/)
@@ -54,22 +54,27 @@ test('구경만 하면 DB에 쓰지 않는다', async () => {
   expect(await env.DB.prepare('SELECT COUNT(*) n FROM attempts').first('n')).toBe(before)
 })
 
-test('오답마다 힌트가 열리고 5번 틀려야 공개할 수 있다', async () => {
+test('오답마다 힌트가 열리고 다섯 번 틀리면 끝난다', async () => {
   const p = client()
-  for (let i = 1; i <= 5; i++) {
-    if (i === 5) expect((await p.reveal()).status).toBe(403)
+  for (let i = 1; i <= 4; i++) {
     const { json } = await p.guess(WRONG[i])
-    expect(json.hints.length).toBe(Math.min(5, i + 1))
-    expect(json.can_reveal).toBe(i >= 5)
+    expect(json).toMatchObject({ status: 'playing' })
+    expect(json.hints.length).toBe(i + 1)
     expect(json.answer).toBeUndefined()
     expect(json.attempts.at(-1).no).toBe(i)
   }
   expect((await p.call('/ranking?date=' + TODAY)).status).toBe(403)
-  const { json } = await p.reveal()
-  expect(json).toMatchObject({ status: 'gave_up', can_reveal: false, answer: { id: ANSWER } })
+  const { json } = await p.guess(WRONG[5])
+  expect(json).toMatchObject({ status: 'gave_up', answer: { id: ANSWER } })
   expect((await p.guess(ANSWER)).status).toBe(409)
   expect((await p.guess(WRONG[1])).status).toBe(200) // 이미 낸 인물은 전에 낸 결과
-  expect((await p.call('/today')).json.status).toBe('gave_up')
+  expect((await p.call('/today')).json).toMatchObject({ status: 'gave_up', attempts: { length: 5 } })
+})
+
+test('다섯 번째에 맞혀도 맞힌 것이다', async () => {
+  const p = client()
+  for (const id of WRONG.slice(0, 4)) await p.guess(id)
+  expect((await p.guess(ANSWER)).json.status).toBe('solved')
 })
 
 test('맞히면 끝나고 전체 순위를 볼 수 있다', async () => {
@@ -97,9 +102,10 @@ test('동시에 내도 번호가 겹치지 않는다', async () => {
   const p = client()
   await p.call('/today')
   const all = await Promise.all([...WRONG.slice(0, 8), WRONG[0]].map((id) => p.guess(id)))
-  expect(all.every((r) => r.status === 200)).toBe(true)
+  expect(all.every((r) => r.status === 200 || r.status === 409)).toBe(true)
   const { json } = await p.call('/today')
-  expect(json.attempts.map((a: any) => a.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+  expect(json.attempts.map((a: any) => a.no)).toEqual([1, 2, 3, 4, 5]) // 한꺼번에 내도 다섯 번까지만
+  expect(json.status).toBe('gave_up')
 })
 
 test('잘못된 요청은 400', async () => {
@@ -107,7 +113,7 @@ test('잘못된 요청은 400', async () => {
   for (const id of ['nobody', '__proto__', 3, null]) expect((await p.guess(id)).status).toBe(400)
   expect((await p.guess('sejong', '2027-01-03')).status).toBe(400) // 미래
   expect((await p.guess('sejong', '2026-12-31')).status).toBe(400)
-  expect((await p.call('/reveal', null)).status).toBe(400)
+  expect((await p.call('/guess', null)).status).toBe(400)
 })
 
 test('어제 문제는 끝낼 수 있고, 문제가 없는 날은 503', async () => {
@@ -127,7 +133,7 @@ test('편집 메모는 화면에 나가지 않고 업적은 남는다', () => {
   expect(answerOf('choe-chung-heon').achievements.join()).toContain('권력을 잡았다')
 })
 
-test('관리자 현황: 열쇠가 있어야 보이고, 오늘 정답은 새지 않는다', async () => {
+test('관리자 현황: 열쇠가 있어야 보인다', async () => {
   const stats = (key?: string, over = {}) =>
     app.request('https://localhost/api/admin/stats', { headers: key ? { authorization: `Bearer ${key}` } : {} }, { ...env, ADMIN_KEY: 'k1', ...over })
   expect((await stats()).status).toBe(401)
@@ -141,13 +147,12 @@ test('관리자 현황: 열쇠가 있어야 보이고, 오늘 정답은 새지 �
   await winner.guess(ANSWER)
   const quitter = client()
   for (const id of WRONG.slice(0, 5)) await quitter.guess(id)
-  await quitter.reveal()
 
   const after = await read()
   const [a, b] = [before.days[0], after.days[0]]
-  expect(b).toMatchObject({ date: TODAY, name: null })
-  expect(JSON.stringify(after)).not.toContain('세조')
-  expect(after.days.map((d: any) => d.date)).toEqual([TODAY, '2027-01-01']) // 내일 문제는 없다
+  expect(b).toMatchObject({ date: TODAY, name: '세조' })
+  expect(after.upcoming).toEqual([{ date: '2027-01-03', name: '김구' }])
+  expect(after.days.map((d: any) => d.date)).toEqual([TODAY, '2027-01-01'])
   expect(after.players - before.players).toBe(2)
   expect([b.players - a.players, b.guesses - a.guesses, b.gave_up - a.gave_up]).toEqual([2, 7, 1])
   const two = (d: any) => d.solved.find((s: any) => s.tries === 2)?.people ?? 0

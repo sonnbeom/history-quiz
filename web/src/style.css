@@ -73,6 +73,7 @@ footer p{margin:0 0 4px}
 button:disabled{opacity:.6;cursor:default}
 [hidden]{display:none!important}
 td.empty{width:auto!important;text-align:left;padding:18px 6px}
+#ask .left{margin:-4px 0 10px;font-size:15px;color:var(--red);font-weight:600}
 .adm{max-width:760px;margin-inline:auto;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 .adm p{margin:0}
 .scroll{overflow-x:auto}
@@ -80,6 +81,7 @@ td.empty{width:auto!important;text-align:left;padding:18px 6px}
 .days th:nth-child(n),.days td:nth-child(n){width:auto;padding:4px 5px;text-align:right;white-space:nowrap}
 .days th:first-child,.days td:first-child{text-align:left}
 .days td button{border:0;background:none;padding:0;color:var(--blue);text-decoration:underline}
+details summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:10px}
 .dist th:nth-child(n){width:84px;border:0;font-weight:400;color:var(--ink);white-space:nowrap}
 .dist td:nth-child(n){width:auto;border:0;text-align:left;padding:3px 6px}
 .dist td:nth-child(3){width:64px;text-align:right}

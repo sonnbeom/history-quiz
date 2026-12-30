@@ -28,5 +28,4 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 
 export const today = () => call<GameState>('/today')
 export const guess = (date: string, figure_id: string) => call<GameState>('/guess', { date, figure_id })
-export const reveal = (date: string) => call<GameState>('/reveal', { date })
 export const ranking = (date: string) => call<Scored[]>('/ranking?date=' + date)

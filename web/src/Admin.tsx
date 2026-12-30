@@ -10,9 +10,8 @@ const percent = (n: number, all: number) => (all ? `${Math.round((n / all) * 100
 function Detail({ day }: { day: AdminDay }) {
   const count = (from: number, to = from) => day.solved.filter((s) => s.tries >= from && s.tries <= to).reduce((s, x) => s + x.people, 0)
   const rows: [string, number][] = [
-    ...Array.from({ length: 9 }, (_, i): [string, number] => [`${i + 1}번`, count(i + 1)]),
-    ['10번 이상', count(10, Infinity)],
-    ['포기', day.gave_up],
+    ...Array.from({ length: 5 }, (_, i): [string, number] => [`${i + 1}번`, count(i + 1)]),
+    ['못 맞힘', day.gave_up],
     ['푸는 중', day.players - sum(day) - day.gave_up],
   ]
   const max = Math.max(1, ...rows.map(([, n]) => n))
@@ -102,18 +101,27 @@ export default function Admin() {
             <section className="leaf">
               <h2>날짜별</h2>
               <div className="scroll"><table className="days">
-                <thead><tr><th>날짜</th><th>푼 사람</th><th>맞힘</th><th>포기</th><th>평균 시도</th><th>인물</th></tr></thead>
+                <thead><tr><th>날짜</th><th>인물</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th></tr></thead>
                 <tbody>
                   {stats.days.map((d) => (
                     <tr key={d.date} className={d === day ? 'new' : undefined}>
                       <td><button aria-pressed={d === day} onClick={() => setDate(d.date)}>{dayText(d.date)}</button></td>
-                      <td>{d.players}</td><td>{sum(d)} ({percent(sum(d), d.players)})</td><td>{d.gave_up}</td><td>{average(d)}</td><td>{d.name ?? '비공개'}</td>
+                      <td>{d.name}</td><td>{d.players}</td><td>{sum(d)} ({percent(sum(d), d.players)})</td><td>{d.gave_up}</td><td>{average(d)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table></div>
             </section>
             {day && <Detail day={day} />}
+            <section className="leaf">
+              <h2>다가올 인물</h2>
+              <details>
+                <summary>{stats.upcoming.length}일치 펼쳐 보기</summary>
+                <table className="days"><tbody>
+                  {stats.upcoming.map((u) => <tr key={u.date}><td>{dayText(u.date)}</td><td>{u.name}</td></tr>)}
+                </tbody></table>
+              </details>
+            </section>
           </>
         )}
       </div></main>

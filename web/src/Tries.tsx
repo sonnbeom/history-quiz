@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { GameState, Scored } from './api'
 import { byId, portrait } from './figures'
 import { heat } from './format'
@@ -20,14 +19,10 @@ interface Props {
   state: GameState
   /** 전체 순위. 있으면 낸 이름 대신 보여 준다. */
   all: Scored[] | null
-  busy: boolean
-  onReveal: () => void
 }
 
-export function Tries({ state, all, busy, onReveal }: Props) {
+export function Tries({ state, all }: Props) {
   const { attempts } = state
-  const [askedAt, setAskedAt] = useState(-1)
-  const sure = askedAt === attempts.length // 새 이름을 내면 확인 단계는 처음으로 돌아간다
   const last = attempts.at(-1)
   const rest = attempts.slice(0, -1).sort((a, b) => b.score - a.score)
   const no = new Map(attempts.map((a) => [a.figure_id, a.no]))
@@ -50,21 +45,6 @@ export function Tries({ state, all, busy, onReveal }: Props) {
           )}
         </tbody>
       </table>
-      {state.status === 'playing' && (
-        <div className="under">
-          {!state.can_reveal ? (
-            <p>{5 - attempts.length}번 더 틀리면 정체를 물을 수 있소.</p>
-          ) : sure ? (
-            <>
-              <p>정체를 들으면 오늘 놀이는 끝나오.</p>
-              <button className="go" disabled={busy} onClick={onReveal}>정답 보겠소</button>
-              <button onClick={() => setAskedAt(-1)}>더 풀겠소</button>
-            </>
-          ) : (
-            <button onClick={() => setAskedAt(attempts.length)}>모르겠소, 알려 주시오</button>
-          )}
-        </div>
-      )}
     </section>
   )
 }

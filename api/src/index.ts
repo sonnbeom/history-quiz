@@ -3,7 +3,7 @@ import { getCookie, setCookie } from 'hono/cookie'
 import { adminStats, isAdmin } from './admin'
 import { isFigure, rankAll } from './content'
 import { isOpenDate, kstDate } from './date'
-import { giveUp, loadState, puzzleOf, saveAttempt } from './game'
+import { loadState, puzzleOf, saveAttempt } from './game'
 
 type Env = { Bindings: { DB: D1Database; ADMIN_KEY?: string } }
 const app = new Hono<Env>().basePath('/api')
@@ -57,18 +57,6 @@ app.post('/guess', async (c) => {
   const state = await loadState(c.env.DB, id, date, answer)
   // 이미 낸 인물이면 목록에 있으므로 그대로 돌려준다. 없으면 끝난 문제라 저장되지 않은 것이다.
   if (!state.attempts.some((a) => a.figure_id === figure_id)) return fail(c, 409, '이미 끝난 놀이오.')
-  return c.json(state)
-})
-
-app.post('/reveal', async (c) => {
-  const { date } = await body(c)
-  if (!isOpenDate(date)) return fail(c, 400, '이미 지나간 인물이오.')
-  const answer = await puzzleOf(c.env.DB, date)
-  if (!answer) return fail(c, 503, NO_PUZZLE)
-  const id = player(c)
-  await giveUp(c.env.DB, id, date, answer)
-  const state = await loadState(c.env.DB, id, date, answer)
-  if (state.status === 'playing') return fail(c, 403, '다섯 번 틀린 뒤에 물을 수 있소.')
   return c.json(state)
 })
 
