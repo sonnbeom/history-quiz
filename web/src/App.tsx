@@ -156,7 +156,7 @@ export function App() {
                 <GuessForm
                   key={`${state.date}/${state.round}`} round={state.round} streak={state.streak}
                   tried={new Set(state.attempts.map((a) => a.figure_id).filter((id) => byId.has(id)))}
-                  left={5 - state.attempts.length} busy={busy} message={message} onGuess={guess} onMessage={setMessage}
+                  busy={busy} message={message} onGuess={guess} onMessage={setMessage}
                   onGiveUp={() => void act(() => api.giveUp(state.date, state.round), () => {})}
                 />
               ) : (
@@ -181,8 +181,8 @@ export function App() {
           <li>날마다 우리 역사 속 인물 한 사람이 정체를 숨기고 찾아오오.</li>
           <li>이름을 대면 그 인물과 얼마나 닮았는지 100점 만점으로 일러 주오.</li>
           <li>틀릴 때마다 실마리를 하나씩 내어 주오.</li>
-          <li>기회는 인물마다 다섯 번이오. 다 쓰거나 포기하면 정체를 밝히오.</li>
-          <li>한 인물이 끝나면 곧바로 다음 인물에 도전할 수 있소. 내리 알아본 기록은 못 맞히면 끊기오.</li>
+          <li>몇 번이고 대어도 좋소. 정 모르겠으면 포기하시오. 정체를 밝혀 주리다.</li>
+          <li>한 인물이 끝나면 곧바로 다음 인물에 도전할 수 있소. 내리 알아본 기록은 포기하면 끊기오.</li>
         </ul>
         <button className="go" onClick={() => rules.current?.close()}>알겠소</button>
       </dialog>

@@ -7,8 +7,6 @@ interface Props {
   round: number
   /** 내리 알아본 수 */
   streak: number
-  /** 남은 기회 */
-  left: number
   busy: boolean
   message: string
   /** 저장까지 끝나면 true. 실패하면 입력한 이름을 지우지 않는다. */
@@ -17,7 +15,7 @@ interface Props {
   onGiveUp: () => void
 }
 
-export function GuessForm({ tried, round, streak, left, busy, message, onGuess, onMessage, onGiveUp }: Props) {
+export function GuessForm({ tried, round, streak, busy, message, onGuess, onMessage, onGiveUp }: Props) {
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   const [cur, setCur] = useState(0)
@@ -72,7 +70,7 @@ export function GuessForm({ tried, round, streak, left, busy, message, onGuess, 
   return (
     <section className="leaf" id="ask">
       <h2><label htmlFor="q">뉘신지 맞혀 보시오</label></h2>
-      <p className="left">{round > 1 && `오늘의 ${round}번째 인물이오. `}{streak >= 2 && `내리 ${streak}명을 알아보았소. `}{left === 1 ? '마지막 기회요.' : `기회가 ${left}번 남았소.`}</p>
+      {round > 1 && <p className="left">오늘의 {round}번째 인물이오.{streak >= 2 && ` 내리 ${streak}명을 알아보았소.`}</p>}
       <form ref={form} onSubmit={submit} autoComplete="off">
         <div className="row">
           <input

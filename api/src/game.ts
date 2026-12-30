@@ -3,7 +3,6 @@ import { kstDate } from './date'
 import type { GameState, Status } from './types'
 
 export const MAX_HINTS = 5
-export const MAX_TRIES = 5
 
 /** 앞으로 이만큼의 날에 '오늘의 인물'로 나올 사람은 이어 풀기에 내지 않는다. */
 const KEEP_SECRET_DAYS = 30
@@ -48,7 +47,7 @@ export async function currentRound(db: D1Database, player: string, date: string)
      UNION ALL SELECT round FROM results WHERE player_id = ?1 AND date = ?2)`).bind(player, date).first<number>('n')) ?? 1
 }
 
-/** 첫 인물이거나 바로 앞 인물이 끝났으면(맞힘·못 맞힘·포기) 도전할 수 있다. */
+/** 첫 인물이거나 바로 앞 인물이 끝났으면(맞힘·포기) 도전할 수 있다. */
 export async function canPlay(db: D1Database, player: string, date: string, round: number) {
   if (round === 1) return true
   return !!(await db.prepare('SELECT 1 AS ok FROM results WHERE player_id = ? AND date = ? AND round = ?').bind(player, date, round - 1).first())
@@ -81,28 +80,28 @@ export async function loadState(db: D1Database, player: string, date: string, ro
 /**
  * 시도를 저장한다. 번호 매기기와 "끝난 문제인가" 검사를 INSERT 한 문장 안에서 해서
  * 동시에 두 번 눌러도 번호가 겹치거나 끝난 문제에 시도가 붙지 않는다.
- * 정답이거나 다섯 번을 다 썼으면 결과도 같은 batch(트랜잭션)로 저장한다.
+ * 시도 횟수에는 제한이 없다. 정답이면 결과도 같은 batch(트랜잭션)로 저장한다.
  */
 export async function saveAttempt(db: D1Database, player: string, date: string, round: number, figureId: string, answerId: string) {
   const now = new Date().toISOString()
   const insert = db
     .prepare(
       `INSERT INTO attempts (player_id, date, round, attempt_no, figure_id, created_at)
-       SELECT ?1, ?2, ?6, n, ?3, ?4
-       FROM (SELECT COALESCE(MAX(attempt_no), 0) + 1 AS n FROM attempts WHERE player_id = ?1 AND date = ?2 AND round = ?6)
-       WHERE n <= ?5 AND NOT EXISTS (SELECT 1 FROM results WHERE player_id = ?1 AND date = ?2 AND round = ?6)
+       SELECT ?1, ?2, ?5, n, ?3, ?4
+       FROM (SELECT COALESCE(MAX(attempt_no), 0) + 1 AS n FROM attempts WHERE player_id = ?1 AND date = ?2 AND round = ?5)
+       WHERE NOT EXISTS (SELECT 1 FROM results WHERE player_id = ?1 AND date = ?2 AND round = ?5)
        ON CONFLICT DO NOTHING`,
     )
-    .bind(player, date, figureId, now, MAX_TRIES, round)
+    .bind(player, date, figureId, now, round)
+  if (figureId !== answerId) return void (await insert.run())
   const finish = db
     .prepare(
       `INSERT INTO results (player_id, date, round, status, attempt_count, finished_at)
-       SELECT ?1, ?2, ?6, CASE WHEN SUM(figure_id = ?3) > 0 THEN 'solved' ELSE 'gave_up' END, COUNT(*), ?4
-       FROM attempts WHERE player_id = ?1 AND date = ?2 AND round = ?6
-       HAVING SUM(figure_id = ?3) > 0 OR COUNT(*) >= ?5
+       SELECT player_id, date, round, 'solved', attempt_no, ?4 FROM attempts
+       WHERE player_id = ?1 AND date = ?2 AND round = ?5 AND figure_id = ?3
        ON CONFLICT DO NOTHING`,
     )
-    .bind(player, date, answerId, now, MAX_TRIES, round)
+    .bind(player, date, answerId, now, round)
   await db.batch([insert, finish])
 }
 

@@ -1,5 +1,5 @@
 // 프론트도 이 파일의 타입을 가져다 쓴다.
-/** gave_up은 다섯 번 안에 못 맞혔거나 포기한 것 */
+/** gave_up은 포기한 것(2026-12-30에는 다섯 번 안에 못 맞힌 것도 있다) */
 export type Status = 'playing' | 'solved' | 'gave_up'
 
 export interface Scored {
@@ -30,7 +30,7 @@ export interface GameState {
   round: number
   /** 그날 이 차례까지 알아본 인물 수 */
   solved: number
-  /** 이 차례까지 내리 알아본 수. 못 맞히거나 포기하면 0 */
+  /** 이 차례까지 내리 알아본 수. 포기하면 0 */
   streak: number
   status: Status
   attempts: Attempt[]
@@ -45,7 +45,7 @@ export interface AdminDay {
   name: string
   players: number
   guesses: number
-  /** 첫 인물을 못 맞혔거나 포기한 사람 */
+  /** 첫 인물을 포기한 사람 */
   gave_up: number
   /** 한 사람이 그날 맞힌 인물 수 중 가장 많은 것 */
   best: number
