@@ -72,7 +72,7 @@ export function Done({ state, full, busy, message, onToggleFull, onNext, onNewDa
   async function share() {
     record('share', state)
     const text = shareText(state)
-    const url = location.origin
+    const url = `${location.origin}/?from=share` // 이 링크로 온 사람을 센다(App.tsx cameFrom)
     try {
       if (navigator.share) return await navigator.share({ text, url })
     } catch (e) {

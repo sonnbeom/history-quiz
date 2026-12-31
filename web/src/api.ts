@@ -27,12 +27,12 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 }
 
 /** 반응을 적는다. 실패해도 놀이에는 상관없으니 기다리지도 알리지도 않는다. */
-export function note(kind: EventKind, at?: { date: string; round: number }) {
+export function note(kind: EventKind, at?: { date: string; round: number }, from?: string) {
   void fetch('/api/event', {
     method: 'POST',
     keepalive: true,
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ kind, date: at?.date, round: at?.round }),
+    body: JSON.stringify({ kind, date: at?.date, round: at?.round, from }),
   }).catch(() => {})
 }
 

@@ -57,6 +57,17 @@ function Hints({ state }: { state: api.GameState }) {
   )
 }
 
+/** 소문내기 링크면 'share', 아니면 앞 사이트의 이름. 표시는 읽은 뒤 주소창에서 지운다. */
+function cameFrom() {
+  const shared = new URLSearchParams(location.search).get('from') === 'share'
+  if (shared) history.replaceState(null, '', location.pathname)
+  try {
+    return shared ? 'share' : new URL(document.referrer).hostname
+  } catch {
+    return ''
+  }
+}
+
 export function App() {
   const [state, setState] = useState<api.GameState | null>(null)
   const [error, setError] = useState('')
@@ -75,7 +86,7 @@ export function App() {
       const now = await api.today()
       setState(now)
       // 첫 응답이 쿠키를 만든 뒤에 적는다.
-      if (!opened.current) api.note('open', now)
+      if (!opened.current) api.note('open', now, cameFrom())
       opened.current = true
       setAll(null)
       setFull(false)

@@ -53,3 +53,4 @@
 .dash .notes li{padding:9px 0;border-color:var(--rule)}.dash .notes small{color:var(--muted)}
 .dash .err{color:var(--bad);font-weight:600}
 .dash .login{max-width:360px;margin-top:15vh}.dash .login form{display:flex;gap:8px}.dash .login input{flex:1}
+.dash .card>label{color:var(--muted)}

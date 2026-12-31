@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { AdminDay, AdminPerson, AdminReport, AdminStep, Level } from '../../api/src/types'
 
 const ACTIONS: [AdminStep['kind'], string][] = [
@@ -6,6 +7,9 @@ const ACTIONS: [AdminStep['kind'], string][] = [
 ]
 const LABEL = new Map<AdminStep['kind'], string>([...ACTIONS, ['open', '화면 열기']])
 const LEVEL: Record<Level, string> = { easy: '쉬웠소', fit: '알맞소', hard: '어려웠소' }
+const SOURCE: Record<string, string> = { share: '소문내기 링크', kakao: '카톡 (그냥 보낸 링크)', direct: '주소로 바로', naver: '네이버', google: '구글', daum: '다음', other: '그 밖' }
+const sourceName = (s: string | null | undefined) => (s ? (SOURCE[s] ?? s) : '모름')
+const wait = (s: number | null) => (s == null ? '-' : s < 60 ? `${Math.round(s)}초` : `${Math.floor(s / 60)}분 ${Math.round(s % 60)}초`)
 const VIA = { kakao: '카톡', browser: '브라우저' }
 
 export const percent = (n: number, all: number) => (all ? `${Math.round((n / all) * 100)}%` : '-')
@@ -61,6 +65,7 @@ function what(s: AdminStep) {
   if (s.kind === 'wrong') return `${s.round}번째 인물: ${s.name}`
   if (s.kind === 'failed') return `${s.round}번째 인물을 못 맞힘`
   if (s.kind === 'rate') return `${s.round}번째 인물 평가: ${LEVEL[s.name as Level]}`
+  if (s.kind === 'open' && s.name) return `화면 열기 (${sourceName(s.name)})`
   return s.kind === 'gave_up' ? `${s.round}번째 인물 포기` : LABEL.get(s.kind)
 }
 
@@ -83,6 +88,31 @@ export function Tiles({ r, day }: { r: AdminReport; day: AdminDay }) {
     ['알맞소', percent(rated.fit, all), all ? `쉬웠소 ${rated.easy}, 어려웠소 ${rated.hard}` : '아직 답이 없음'],
   ]
   return <div className="tiles">{tiles.map(([label, value, sub]) => <div className="tile" key={label}><span>{label}</span><b>{value}</b><span>{sub}</span></div>)}</div>
+}
+
+function Hints({ r, day }: { r: AdminReport; day: AdminDay }) {
+  const [round, setRound] = useState(0)
+  const rounds = day.rounds.filter((x) => r.hints.some((h) => h.round === x.round))
+  const now = rounds.some((x) => x.round === round) ? round : 0
+  return (
+    <section className="card w6">
+      <h2>어느 힌트에서 막히나</h2>
+      <label>인물 <select value={now} onChange={(e) => setRound(Number(e.target.value))}>
+        <option value={0}>모두 합쳐서</option>
+        {rounds.map((x) => <option key={x.round} value={x.round}>{x.round}. {x.name}</option>)}
+      </select></label>
+      <div className="scroll"><table>
+        <thead><tr><th className="t">열린 힌트</th><th>본 사람</th><th>맞힘</th><th>포기·못 맞힘</th><th>떠남</th><th>이름 내기까지</th></tr></thead>
+        <tbody>
+          {[1, 2, 3, 4, 5].map((n) => {
+            const h = r.hints.find((x) => x.round === now && x.hint === n)
+            return <tr key={n}><td className="t">{n}개</td><td>{h?.seen ?? 0}</td><td>{h?.right ?? 0} ({percent(h?.right ?? 0, h?.seen ?? 0)})</td><td>{h?.gave_up ?? 0}</td><td>{h?.left ?? 0}</td><td>{wait(h?.seconds ?? null)}</td></tr>
+          })}
+        </tbody>
+      </table></div>
+      <p className="hint">{now ? '' : '한 사람이 인물 둘을 풀면 두 번 셉니다. '}떠남에는 아직 푸는 중인 사람도 들어갑니다. 시간은 힌트가 열린 뒤 이름을 내기까지의 가운데값입니다.</p>
+    </section>
+  )
 }
 
 /** 고른 날의 카드들 */
@@ -114,6 +144,17 @@ export function Cards({ r, day }: { r: AdminReport; day: AdminDay }) {
         <h2>첫 인물을 몇 번 만에 맞혔나 (명)</h2>
         <Bars max={Math.max(...tries.map(([, n]) => n))} rows={tries.map(([label, n]) => ({ label, n, tip: `${label}: ${n}명 (${percent(n, day.players)})` }))} />
       </section>
+      <section className="card w6">
+        <h2>어디서 왔나</h2>
+        <div className="scroll"><table>
+          <thead><tr><th className="t">온 길</th><th>사람</th><th>처음 온 사람</th><th>푼 사람</th><th>지금까지 처음 온 사람</th></tr></thead>
+          <tbody>
+            {r.sources.map((s) => <tr key={s.source ?? ''}><td className="t">{sourceName(s.source)}</td><td>{s.people}</td><td>{s.fresh}</td><td>{s.played} ({percent(s.played, s.people)})</td><td>{s.source ? s.total : '-'}</td></tr>)}
+          </tbody>
+        </table></div>
+        <p className="hint">그날 처음 들어온 길로 셉니다. 앱에서 연 링크는 온 곳을 알려 주지 않아 "주소로 바로"에 섞일 수 있습니다. 2026년 12월 31일 이 기능을 넣기 전에 온 것은 모름입니다.</p>
+      </section>
+      <Hints r={r} day={day} />
       <section className="card w12">
         <h2>나온 인물</h2>
         <div className="scroll"><table>

@@ -76,6 +76,10 @@ export interface AdminDay {
   best: number
   /** 첫 인물을 몇 번 만에 맞혔는지와 그 사람 수 */
   solved: { tries: number; people: number }[]
+  /** 그날 처음 온 사람, 그중 다음 날 다시 온 사람, 7일 안에 다시 온 사람. 아직 다음 날이 안 됐으면 null */
+  fresh: number
+  next_day: number | null
+  in_week: number | null
   /** 그날 첫 행동과 마지막 행동 시각(UTC). 없으면 null */
   first_at: string | null
   last_at: string | null
@@ -109,7 +113,7 @@ export interface AdminStep {
   round: number | null
   /** gave_up은 포기, failed는 다섯 번을 다 쓴 것 */
   kind: EventKind | 'right' | 'wrong' | 'gave_up' | 'failed' | 'rate'
-  /** 낸 이름. rate이면 Level */
+  /** 낸 이름. rate이면 Level, open이면 어디서 왔는지 */
   name?: string
 }
 
@@ -122,6 +126,20 @@ export interface AdminPerson {
   round: number
   state: 'looked' | 'midway' | 'finished'
   steps: AdminStep[]
+}
+
+export interface AdminHint {
+  round: number
+  /** 1~5번째 힌트가 마지막으로 열려 있던 때 */
+  hint: number
+  seen: number
+  right: number
+  /** 포기했거나 다섯 번을 다 쓴 사람 */
+  gave_up: number
+  /** 끝내지 않고 떠난 사람. 아직 푸는 중일 수도 있다 */
+  left: number
+  /** 이름을 내기까지 걸린 시간의 가운데값(초) */
+  seconds: number | null
 }
 
 export interface AdminReport {
@@ -137,6 +155,10 @@ export interface AdminReport {
   actions: Partial<Record<AdminStep['kind'], { people: number; times: number }>>
   /** 차례마다 자주 나온 오답 */
   wrong: { round: number; name: string; names: { name: string; people: number }[] }[]
+  /** 어디서 왔나. source가 null이면 기록 전이라 모름. fresh는 그날 처음 온 사람, total은 지금까지 그 길로 처음 온 사람 */
+  sources: { source: string | null; people: number; fresh: number; played: number; total: number }[]
+  /** 힌트마다: round 0은 모든 인물을 합친 것 */
+  hints: AdminHint[]
   ratings: { round: number; easy: number; fit: number; hard: number }[]
   people: AdminPerson[]
 }

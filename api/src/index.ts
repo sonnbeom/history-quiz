@@ -5,7 +5,7 @@ import { isFigure, rankAll } from './content'
 import { isOpenDate, kstDate } from './date'
 import { allMessages, hideMessage, publicMessages, readDraft, saveMessage } from './messages'
 import { canPlay, currentRound, giveUp, isLevel, loadState, rate, puzzleOf, saveAttempt } from './game'
-import { isKind, saveEvent } from './events'
+import { isKind, saveEvent, sourceOf } from './events'
 import { dayReport } from './report'
 import { isRobot, saveVisit, setExcluded, viaOf } from './players'
 
@@ -134,8 +134,9 @@ app.post('/event', async (c) => {
   const round = roundOf(b.round, 1)
   if (!isKind(b.kind) || !round) return fail(c, 400, '잘못된 요청이오.')
   const id = oldPlayer(c)
-  if (id && !isRobot(c.req.header('user-agent')))
-    await saveEvent(c.env.DB, id, isOpenDate(b.date) ? b.date : kstDate(), b.round === undefined ? null : round, b.kind)
+  const ua = c.req.header('user-agent')
+  const source = b.kind === 'open' ? sourceOf(b.from, ua, new URL(c.req.url).hostname) : null
+  if (id && !isRobot(ua)) await saveEvent(c.env.DB, id, isOpenDate(b.date) ? b.date : kstDate(), b.round === undefined ? null : round, b.kind, source)
   return c.json({ ok: true })
 })
 

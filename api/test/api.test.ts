@@ -30,6 +30,7 @@ beforeAll(async () => {
   await run('0005_visits.sql')
   await run('0006_events.sql')
   await run('0007_ratings.sql')
+  await run('0008_source.sql')
   moved = [(await env.DB.prepare('SELECT * FROM attempts').all()).results, (await env.DB.prepare('SELECT * FROM results').all()).results]
   await env.DB.batch([env.DB.prepare('DELETE FROM attempts'), env.DB.prepare('DELETE FROM results')])
   await env.DB.prepare('INSERT INTO daily_puzzle VALUES (?,?),(?,?),(?,?)')
@@ -350,7 +351,7 @@ test('반응: 누른 것과 낸 이름을 시간순으로 보고, 뺀 기기는 
   const p = client('Mozilla/5.0 KAKAOTALK 25')
   expect((await p.call('/event', { kind: 'open' })).status).toBe(200) // 쿠키가 없으면 안 적는다
   await p.call('/today')
-  await p.call('/event', { kind: 'open', date: D, round: 1 })
+  await p.call('/event', { kind: 'open', date: D, round: 1, from: 'share' })
   vi.setSystemTime('2027-01-03T01:04:00Z')
   await p.guess('sejong', D)
   vi.setSystemTime('2027-01-03T02:10:00Z') // 11시
@@ -379,6 +380,14 @@ test('반응: 누른 것과 낸 이름을 시간순으로 보고, 뺀 기기는 
   expect(r.people[0].steps.map((s: any) => s.kind)).toEqual(['open', 'wrong', 'right', 'share', 'share', 'rate'])
   expect(r.ratings[0]).toEqual({ round: 1, easy: 0, fit: 1, hard: 0 })
   expect(r.people.map((x: any) => x.state).sort()).toEqual(['finished', 'looked', 'midway'])
+  // 온 길: 소문내기 링크 1명, 모름 2명
+  expect(r.sources.find((s: any) => s.source === 'share')).toEqual({ source: 'share', people: 1, fresh: 1, played: 1, total: 1 })
+  expect(r.sources.find((s: any) => s.source === null)).toMatchObject({ people: 2, fresh: 2, played: 1 })
+  // 힌트: 셋이 첫 힌트를 보고 둘이 틀려 둘째로 갔다. 하나는 맞히고 하나는 떠났다
+  const hint = (round: number, n: number) => r.hints.find((h: any) => h.round === round && h.hint === n)
+  expect(hint(1, 1)).toEqual({ round: 1, hint: 1, seen: 3, right: 0, gave_up: 0, left: 1, seconds: 240 })
+  expect(hint(1, 2)).toEqual({ round: 1, hint: 2, seen: 2, right: 1, gave_up: 0, left: 1, seconds: 3960 })
+  expect(hint(0, 2)).toEqual({ ...hint(1, 2), round: 0 })
   expect(JSON.stringify(r)).not.toContain(p.cookie().split('=')[1])
   const day = ((await (await admin('/stats')).json()) as any).days[0]
   expect([day.first_at, day.last_at]).toEqual(['2027-01-03T01:00:00.000Z', '2027-01-03T02:10:00.000Z'])
@@ -386,6 +395,27 @@ test('반응: 누른 것과 낸 이름을 시간순으로 보고, 뺀 기기는 
   const less = (await (await admin('/report?date=' + D)).json()) as any
   expect(less).toMatchObject({ came: 2, played: 1, ratings: [{ round: 1, fit: 0 }] })
   expect(less.people.every((x: any) => r.people.some((y: any) => y.no === x.no))).toBe(true) // 번호는 그대로
+})
+
+test('온 길은 사이트 이름만 남긴다', async () => {
+  const { sourceOf } = await import('../src/events')
+  const of = (from: unknown, ua = 'Chrome') => sourceOf(from, ua, 'nwisio.com')
+  expect(['share', '', 'nwisio.com', 'www.nwisio.com', 'm.search.naver.com', 'www.google.co.kr', 'google.com', 'search.daum.net', 'com.kakao.talk', 'l.instagram.com'].map((f) => of(f)))
+    .toEqual(['share', 'direct', 'direct', 'direct', 'naver', 'google', 'google', 'daum', 'kakao', 'l.instagram.com'])
+  expect(of('', 'KAKAOTALK 25')).toBe('kakao')
+  expect(of('share', 'KAKAOTALK 25')).toBe('share')
+  expect([of('notnaver.com'), of('https://a.com/?q=비밀'), of('a'.repeat(61)), of(3)]).toEqual(['notnaver.com', 'other', 'other', null])
+})
+
+test('다시 온 사람: 처음 온 날에 모아 센다', async () => {
+  const days = async () => ((await (await app.request('https://localhost/api/admin/stats', { headers: { authorization: 'Bearer k1' } }, { ...env, ADMIN_KEY: 'k1' })).json()) as any).days
+  vi.setSystemTime('2027-01-03T01:00:00Z')
+  const at = async (d: string) => { const x = (await days()).find((y: any) => y.date === d); return [x.fresh, x.next_day, x.in_week] }
+  const [first, last] = [await at('2027-01-01'), await at('2027-01-03')]
+  await env.DB.prepare("INSERT INTO visits (date, player_id) VALUES ('2027-01-01','r1'),('2027-01-02','r1'),('2027-01-01','r2'),('2027-01-03','r2'),('2027-01-01','r3'),('2027-01-03','r4')").run()
+  expect((await at('2027-01-01')).map((n, i) => n - first[i])).toEqual([3, 1, 2])
+  expect(await at('2027-01-03')).toEqual([last[0] + 1, null, null])
+  await env.DB.prepare("DELETE FROM visits WHERE player_id IN ('r1','r2','r3','r4')").run()
 })
 
 test('난이도 답: 끝난 인물에만, 바꿀 수 있고, 새로고침해도 남는다', async () => {

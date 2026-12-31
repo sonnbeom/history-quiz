@@ -182,6 +182,22 @@ export default function Admin() {
             </tbody>
           </table></div>
         </section>
+        <section className="card w8">
+          <h2>다시 오나</h2>
+          <div className="scroll"><table>
+            <thead><tr><th className="t">처음 온 날</th><th>처음 온 사람</th><th>다음 날 다시 옴</th><th>7일 안에 다시 옴</th></tr></thead>
+            <tbody>
+              {stats.days.filter((d) => d.fresh).map((d) => (
+                <tr key={d.date} className={d === day ? 'on' : undefined}>
+                  <td className="t">{dayText(d.date)}</td><td>{d.fresh}</td>
+                  <td>{d.next_day == null ? '아직' : `${d.next_day} (${percent(d.next_day, d.fresh)})`}</td>
+                  <td>{d.in_week == null ? '아직' : `${d.in_week} (${percent(d.in_week, d.fresh)})`}{d.in_week != null && Date.parse(stats.today) - Date.parse(d.date) <= 7 * 86_400_000 && ' 세는 중'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+          <p className="hint">같은 브라우저로 다시 온 사람만 압니다. 다른 기기로 오거나 쿠키를 지우면 처음 온 사람이 됩니다.</p>
+        </section>
         <section className="card w4">
           <h2>다가올 인물</h2>
           <p className="hint">{stats.last_puzzle ? `${dayText(stats.last_puzzle)}까지 ${stats.upcoming.length}일치가 있습니다.` : '준비된 문제가 없습니다.'}</p>

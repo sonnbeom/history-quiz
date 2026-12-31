@@ -23,7 +23,7 @@ export async function adminStats(db: D1Database, me: string | null): Promise<Adm
   const came = `(SELECT player_id, date FROM visits WHERE ${COUNTED} UNION SELECT player_id, date FROM ${played})`
   const via = "COUNT(DISTINCT CASE WHEN via = 'kakao' THEN player_id END) AS kakao, COUNT(DISTINCT CASE WHEN via = 'browser' THEN player_id END) AS browser"
   const meExcluded = await isExcluded(db, me)
-  const [puzzles, tries, results, people, best, visits, visitors, extras, roundPlayers, roundResults, times] = await db.batch<any>([
+  const [puzzles, tries, results, people, best, visits, visitors, extras, roundPlayers, roundResults, times, cohorts] = await db.batch<any>([
     db.prepare('SELECT date, figure_id FROM daily_puzzle ORDER BY date'),
     db.prepare(`SELECT date, COUNT(DISTINCT player_id) AS players, SUM(guess) AS guesses FROM ${played} GROUP BY date`),
     db.prepare(`SELECT date, status, attempt_count AS n, COUNT(*) AS people FROM results WHERE round = 1 AND ${COUNTED} GROUP BY date, status, attempt_count`),
@@ -35,6 +35,10 @@ export async function adminStats(db: D1Database, me: string | null): Promise<Adm
     db.prepare(`SELECT date, round, COUNT(*) AS players FROM (SELECT player_id, date, round FROM attempts WHERE ${COUNTED} UNION SELECT player_id, date, round FROM results WHERE ${COUNTED}) GROUP BY date, round`),
     db.prepare(`SELECT date, round, SUM(status = 'solved') AS solved, SUM(status = 'gave_up') AS gave_up, AVG(CASE WHEN status = 'solved' THEN attempt_count END) AS average FROM results WHERE ${COUNTED} GROUP BY date, round`),
     db.prepare(`SELECT date, MIN(at) AS first_at, MAX(at) AS last_at FROM (SELECT date, created_at AS at FROM attempts WHERE ${COUNTED} UNION ALL SELECT date, finished_at FROM results WHERE ${COUNTED} UNION ALL SELECT date, created_at FROM events WHERE ${COUNTED}) GROUP BY date`),
+    db.prepare(
+      `SELECT first AS date, COUNT(DISTINCT player_id) AS fresh, COUNT(DISTINCT CASE WHEN gap = 1 THEN player_id END) AS next_day, COUNT(DISTINCT CASE WHEN gap BETWEEN 1 AND 7 THEN player_id END) AS in_week
+       FROM (SELECT player_id, first, julianday(date) - julianday(first) AS gap FROM (SELECT player_id, date, MIN(date) OVER (PARTITION BY player_id) AS first FROM ${came})) GROUP BY first`,
+    ),
   ])
   const byDate = new Map(tries!.results.map((t) => [t.date, t]))
   const bestOf = new Map(best!.results.map((r) => [r.date, r.n]))
@@ -47,6 +51,7 @@ export async function adminStats(db: D1Database, me: string | null): Promise<Adm
       const r = resultIn.get(roundKey(e))
       return { round: e.round, name: answerOf(e.figure_id).name, players: playersIn.get(roundKey(e)) ?? 0, solved: r?.solved ?? 0, gave_up: r?.gave_up ?? 0, average: r?.average ?? null }
     })
+  const cohortOf = new Map(cohorts!.results.map((r) => [r.date, r]))
   const timeOn = new Map(times!.results.map((t) => [t.date, t]))
   const all = puzzles!.results as { date: string; figure_id: string }[]
   return {
@@ -71,6 +76,9 @@ export async function adminStats(db: D1Database, me: string | null): Promise<Adm
         best: bestOf.get(date) ?? 0,
         gave_up: mine.filter((r) => r.status === 'gave_up').reduce((s, r) => s + r.people, 0),
         solved: mine.filter((r) => r.status === 'solved').map((r) => ({ tries: r.n, people: r.people })),
+        fresh: cohortOf.get(date)?.fresh ?? 0,
+        next_day: date < today ? (cohortOf.get(date)?.next_day ?? 0) : null,
+        in_week: date < today ? (cohortOf.get(date)?.in_week ?? 0) : null,
         first_at: timeOn.get(date)?.first_at ?? null,
         last_at: timeOn.get(date)?.last_at ?? null,
         rounds: roundsOf(date, figure_id),
