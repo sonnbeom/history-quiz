@@ -1,5 +1,5 @@
-import type { EventKind, GameState, MessagePage, Scored } from '../../api/src/types'
-export type { Answer, Attempt, GameState, MessagePage, Scored } from '../../api/src/types'
+import type { EventKind, GameState, Level, MessagePage, Scored } from '../../api/src/types'
+export type { Answer, Attempt, GameState, Level, MessagePage, Scored } from '../../api/src/types'
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -40,6 +40,7 @@ export function note(kind: EventKind, at?: { date: string; round: number }) {
 export const today = (round?: number) => call<GameState>('/today' + (round ? `?round=${round}` : ''))
 export const guess = (date: string, round: number, figure_id: string) => call<GameState>('/guess', { date, round, figure_id })
 export const giveUp = (date: string, round: number) => call<GameState>('/give-up', { date, round })
+export const rate = (date: string, round: number, level: Level) => call<{ ok: true }>('/rate', { date, round, level })
 export const ranking = (date: string, round: number) => call<Scored[]>(`/ranking?date=${date}&round=${round}`)
 export const messages = (page: number) => call<MessagePage>('/messages?page=' + page)
 export const sendMessage = (nickname: string, body: string, is_public: boolean) =>

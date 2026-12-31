@@ -1,10 +1,11 @@
 import { answerOf } from './content'
 import { MAX_TRIES } from './game'
 import { COUNTED } from './players'
-import type { AdminPerson, AdminReport, AdminStep, EventKind, Via } from './types'
+import type { AdminPerson, AdminReport, AdminStep, EventKind, Level, Via } from './types'
 
 interface Try { player_id: string; round: number; attempt_no: number; figure_id: string; created_at: string }
 interface Result { player_id: string; round: number; status: 'solved' | 'gave_up'; attempt_count: number; finished_at: string }
+interface Rating { player_id: string; round: number; level: Level; created_at: string }
 interface Event { player_id: string; round: number | null; kind: EventKind; created_at: string }
 
 const hourOf = (at: string) => (new Date(at).getUTCHours() + 9) % 24
@@ -15,7 +16,7 @@ const median = (list: number[]) => {
 
 /** 하루 동안 사람들이 무엇을 했는지. 정답 이름이 들어 있으니 열쇠를 확인한 뒤에만 부른다. */
 export async function dayReport(db: D1Database, date: string): Promise<AdminReport> {
-  const [tries, results, events, visits, puzzles, people] = await db.batch<any>([
+  const [tries, results, events, visits, puzzles, people, rated] = await db.batch<any>([
     db.prepare(`SELECT player_id, round, attempt_no, figure_id, created_at FROM attempts WHERE date = ? AND ${COUNTED} ORDER BY created_at, attempt_no`).bind(date),
     db.prepare(`SELECT player_id, round, status, attempt_count, finished_at FROM results WHERE date = ? AND ${COUNTED} ORDER BY finished_at`).bind(date),
     db.prepare(`SELECT player_id, round, kind, created_at FROM events WHERE date = ? AND ${COUNTED} ORDER BY id`).bind(date),
@@ -28,6 +29,7 @@ export async function dayReport(db: D1Database, date: string): Promise<AdminRepo
         UNION ALL SELECT player_id, created_at FROM events UNION ALL SELECT player_id, date || 'T23:59:59' FROM visits)
        LEFT JOIN players USING (player_id) GROUP BY player_id`,
     ),
+    db.prepare(`SELECT player_id, round, level, created_at FROM ratings WHERE date = ? AND ${COUNTED}`).bind(date),
   ])
   const answers = new Map((puzzles!.results as { round: number; figure_id: string }[]).map((p) => [p.round, p.figure_id]))
   const who = new Map((people!.results as { player_id: string; via: Via | null; no: number }[]).map((p) => [p.player_id, p]))
@@ -41,6 +43,7 @@ export async function dayReport(db: D1Database, date: string): Promise<AdminRepo
   for (const r of results!.results as Result[])
     if (r.status === 'gave_up') add(r.player_id, { at: r.finished_at, round: r.round, kind: r.attempt_count < MAX_TRIES ? 'gave_up' : 'failed' })
   for (const e of events!.results as Event[]) add(e.player_id, { at: e.created_at, round: e.round, kind: e.kind })
+  for (const r of rated!.results as Rating[]) add(r.player_id, { at: r.created_at, round: r.round, kind: 'rate', name: r.level })
 
   const list: AdminPerson[] = [...steps].map(([id, all]) => {
     all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
@@ -74,6 +77,10 @@ export async function dayReport(db: D1Database, date: string): Promise<AdminRepo
     for (const p of list) for (const s of p.steps) if (s.round === round && s.kind === 'wrong') count.set(s.name!, (count.get(s.name!) ?? 0) + 1)
     return { round, name: answerOf(id).name, names: [...count].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, people]) => ({ name, people })) }
   })
+  const ratings = [...answers.keys()].map((round) => {
+    const n = (level: Level) => (rated!.results as Rating[]).filter((r) => r.round === round && r.level === level).length
+    return { round, easy: n('easy'), fit: n('fit'), hard: n('hard') }
+  })
   const played = list.filter((p) => p.round)
   return {
     date,
@@ -85,6 +92,7 @@ export async function dayReport(db: D1Database, date: string): Promise<AdminRepo
     hours,
     actions,
     wrong,
+    ratings,
     people: list,
   }
 }

@@ -1,7 +1,34 @@
 import { useEffect, useState } from 'react'
-import { note as record, type GameState } from './api'
+import { note as record, rate, type GameState, type Level } from './api'
 import { download, makeCard } from './card'
 import { about, bestRank, dayText, kstToday, shareText } from './format'
+
+const LEVELS: [Level, string][] = [['easy', '쉬웠소'], ['fit', '알맞소'], ['hard', '어려웠소']]
+
+function Rate({ state }: { state: GameState }) {
+  const [mine, setMine] = useState(state.rating ?? null)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function pick(level: Level) {
+    if (busy || level === mine) return
+    setBusy(true)
+    try {
+      await rate(state.date, state.round, level)
+      setMine(level)
+      setNote('일러 주어 고맙소.')
+    } catch {
+      setNote('답을 받지 못하였소. 다시 눌러 주시오.')
+    }
+    setBusy(false)
+  }
+  return (
+    <div className="rate" role="group" aria-labelledby="rate">
+      <b id="rate">이 인물, 맞히기 어떠했소?</b>
+      <div className="row">{LEVELS.map(([level, label]) => <button key={level} aria-pressed={mine === level} onClick={() => void pick(level)}>{label}</button>)}</div>
+      <p role="status">{note}</p>
+    </div>
+  )
+}
 
 interface Props {
   state: GameState
@@ -69,6 +96,7 @@ export function Done({ state, full, busy, message, onToggleFull, onNext, onNewDa
         <div><dt>으뜸 순위</dt><dd>{bestRank(state)}</dd></div>
         <div><dt>오늘 알아본 이</dt><dd>{state.solved}명</dd></div>
       </dl>
+      <Rate state={state} />
       <ul>{a.achievements.map((t) => <li key={t}>{t}</li>)}</ul>
       <p className="src">
         출처: {a.sources.map((s, i) => <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer" onClick={() => record('source', state)}>{s.title}</a></span>)}

@@ -74,18 +74,7 @@ button:disabled{opacity:.6;cursor:default}
 [hidden]{display:none!important}
 td.empty{width:auto!important;text-align:left;padding:18px 6px}
 #ask .left{margin:-4px 0 10px;font-size:15px;color:var(--red);font-weight:600}
-.adm{max-width:760px;margin-inline:auto;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
-.adm p{margin:0}
-.scroll{overflow-x:auto}
-.adm h2{word-break:keep-all}
-.days th:nth-child(n),.days td:nth-child(n){width:auto;padding:4px 5px;text-align:right;white-space:nowrap}
-.days th:first-child,.days td:first-child{text-align:left}
-.days td button{border:0;background:none;padding:0;color:var(--blue);text-decoration:underline}
 details summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:10px}
-.dist th:nth-child(n){width:84px;border:0;font-weight:400;color:var(--ink);white-space:nowrap}
-.dist td:nth-child(n){width:auto;border:0;text-align:left;padding:3px 6px}
-.dist td:nth-child(3){width:64px;text-align:right}
-.dist i{display:block;height:18px;background:var(--blue);border-radius:0 4px 4px 0}
 @media(max-width:560px){header .wrap{gap:8px}header button{padding:0 11px}header button .wide{display:none}}
 .say-form{display:grid;gap:6px}.say-form label{font-weight:600}.say-form p{margin:0}
 .say-form .ck{font-weight:400}.say-form .row .go{flex:1}
@@ -98,6 +87,4 @@ textarea{width:100%;font:inherit;padding:10px 14px;border:2px solid var(--ink);b
 .ask{width:min(380px,calc(100vw - 32px))}.ask p{margin:0 0 18px;word-break:keep-all}.ask .row button{flex:1}
 .streak{margin:0 0 12px;color:var(--red);font-weight:700}
 #ask form .go,.foot>button{flex:none;width:118px;min-height:50px;padding:0}
-.adm .dist th:nth-child(n){width:140px}
-.adm details{border-bottom:1px solid var(--line)}.adm details summary{padding-block:10px;word-break:keep-all}
-.steps{margin:0 0 12px;padding-left:4px;list-style:none}.steps time{display:inline-block;min-width:56px;color:var(--soft)}
+.rate{margin:0 0 16px}.rate .row{margin-top:6px}.rate .row button{flex:1;padding:0 6px}.rate button[aria-pressed=true]{background:var(--ink);color:#fff}.rate p{margin:4px 0 0;font-size:15px;color:var(--soft)}

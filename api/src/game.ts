@@ -1,7 +1,7 @@
 import { answerOf, figureIds, hintTexts, rankAll } from './content'
 import { kstDate } from './date'
 import { rememberPlayer } from './players'
-import type { GameState, Status, Via } from './types'
+import type { GameState, Level, Status, Via } from './types'
 
 export const MAX_HINTS = 5
 export const MAX_TRIES = 5
@@ -56,9 +56,10 @@ export async function canPlay(db: D1Database, player: string, date: string, roun
 }
 
 export async function loadState(db: D1Database, player: string, date: string, round: number, answerId: string): Promise<GameState> {
-  const [tries, result] = await db.batch<Record<string, unknown>>([
+  const [tries, result, rated] = await db.batch<Record<string, unknown>>([
     db.prepare('SELECT attempt_no, figure_id FROM attempts WHERE player_id = ? AND date = ? AND round = ? ORDER BY attempt_no').bind(player, date, round),
     db.prepare('SELECT round, status FROM results WHERE player_id = ? AND date = ? AND round <= ? ORDER BY round DESC').bind(player, date, round),
+    db.prepare('SELECT level FROM ratings WHERE player_id = ? AND date = ? AND round = ?').bind(player, date, round),
   ])
   const rows = tries!.results as { attempt_no: number; figure_id: string }[]
   const finished = result!.results as { round: number; status: Status }[]
@@ -75,7 +76,7 @@ export async function loadState(db: D1Database, player: string, date: string, ro
     status,
     attempts: rows.map((r) => ({ no: r.attempt_no, ...ranked.get(r.figure_id)! })),
     hints: hintTexts(answerId).slice(0, done ? MAX_HINTS : Math.min(MAX_HINTS, wrong + 1)),
-    ...(done && { answer: answerOf(answerId) }),
+    ...(done && { answer: answerOf(answerId), rating: (rated!.results[0]?.level as Level | undefined) ?? null }),
   }
 }
 
@@ -117,4 +118,19 @@ export async function giveUp(db: D1Database, player: string, date: string, round
     )
     .bind(player, date, round, new Date().toISOString())
   await db.batch([finish, rememberPlayer(db, player, via)])
+}
+
+export const isLevel = (v: unknown): v is Level => v === 'easy' || v === 'fit' || v === 'hard'
+
+/** 끝난 인물에만 답할 수 있다. 다시 답하면 바뀐다. 안 끝난 인물이면 false */
+export async function rate(db: D1Database, player: string, date: string, round: number, level: Level) {
+  const { meta } = await db
+    .prepare(
+      `INSERT INTO ratings (player_id, date, round, level, created_at)
+       SELECT player_id, date, round, ?4, ?5 FROM results WHERE player_id = ?1 AND date = ?2 AND round = ?3
+       ON CONFLICT DO UPDATE SET level = excluded.level, created_at = excluded.created_at`,
+    )
+    .bind(player, date, round, level, new Date().toISOString())
+    .run()
+  return meta.changes > 0
 }

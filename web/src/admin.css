@@ -1,0 +1,55 @@
+/* 관리자 대시보드. 놀이 화면(style.css)과 모양을 나누려고 .dash 안에서 글꼴·버튼·표를 다시 정한다. */
+.dash{color-scheme:light;--plane:#f4f5f7;--card:#fff;--text:#191919;--muted:#666;--rule:#e3e5e8;--s1:#257de0;--s2:#f47230;--wash:#eaf2fc;--bad:#b32d2e;
+  min-height:100dvh;background:var(--plane);color:var(--text);font:14px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;padding:0 max(16px,2.5vw) 40px}
+@media(prefers-color-scheme:dark){.dash{color-scheme:dark;--plane:#101010;--card:#191919;--text:#efefef;--muted:#9c9c9c;--rule:#303030;--s1:#338ced;--s2:#e76624;--wash:#1b2a3d;--bad:#eb6263}}
+.dash>*{max-width:1320px;margin-inline:auto}
+.dash h1,.dash h2{font-family:inherit;font-weight:600;margin:0}.dash h1{font-size:18px;margin-right:auto}.dash h2{font-size:15px}
+.dash p{margin:0}.dash .hint{color:var(--muted);font-size:13px;word-break:keep-all}
+.dash button,.dash select,.dash input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--rule);border-radius:6px;min-height:36px;padding:0 12px}
+.dash button{font-weight:600}.dash button:hover{background:var(--wash)}
+.dash :focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.dash .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-block:14px}
+.dash .top label{color:var(--muted);display:flex;align-items:center;gap:8px}
+.dash .card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:12px;align-content:start}
+.dash .grid{display:grid;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:12px;transition:opacity .15s}
+.dash .stale{opacity:.5}
+.dash .w4{grid-column:span 4}.dash .w6{grid-column:span 6}.dash .w8{grid-column:span 8}.dash .w12{grid-column:span 12}
+@media(max-width:1000px){.dash .w4{grid-column:span 6}.dash .w8{grid-column:span 12}}
+@media(max-width:700px){.dash .grid>*{grid-column:span 12}}
+.dash .tiles{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1000px){.dash .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.dash .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dash .tile{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.dash .tile b{display:block;font-size:26px;font-weight:600;line-height:1.3}.dash .tile span{color:var(--muted);font-size:13px}
+.dash .totals{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;color:var(--muted)}.dash .totals b{color:var(--text)}
+.dash .bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:0;padding:0;border:0}
+.dash .bars dt{font-size:14px;color:var(--text)}.dash .bars dd{margin:0;font-size:14px;font-weight:400;display:flex;align-items:center;gap:8px;line-height:1.4}
+.dash .bars i{display:block;height:16px;background:var(--s1);border-radius:0 4px 4px 0;flex:none}
+.dash [data-tip]{position:relative}
+.dash [data-tip]:hover::after,.dash [data-tip]:focus::after{content:attr(data-tip);position:absolute;z-index:3;left:50%;bottom:100%;transform:translate(-50%,-4px);background:var(--text);color:var(--card);font-size:13px;font-weight:600;line-height:1.4;padding:5px 9px;border-radius:5px;white-space:pre;pointer-events:none;text-align:left}
+.dash [data-tip].l:hover::after,.dash [data-tip].l:focus::after{left:0;transform:translate(0,-4px)}
+.dash [data-tip].r:hover::after,.dash [data-tip].r:focus::after{left:auto;right:0;transform:translate(0,-4px)}
+.dash .plot{position:relative;height:190px;padding-left:28px;margin-bottom:22px}
+.dash .plot .line{position:absolute;left:28px;right:0;border-top:1px solid var(--rule)}
+.dash .plot .line span{position:absolute;right:100%;top:-10px;margin-right:6px;color:var(--muted);font-size:12px}
+.dash .cols{position:relative;display:flex;height:100%}
+.dash .col{flex:1 1 0;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;border:0;background:none;padding:0;min-height:0;border-radius:4px}
+.dash .col:hover,.dash .col[aria-pressed=true]{background:var(--wash)}
+.dash .col i{display:block;width:40%;max-width:24px;border-radius:4px 4px 0 0;background:var(--s1)}.dash .col i.b{background:var(--s2)}
+.dash .hours .col i{width:70%}
+.dash .col small{position:absolute;top:100%;margin-top:4px;font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}
+.dash .legend{display:flex;gap:14px;color:var(--muted);font-size:13px}.dash .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--s1);margin-right:6px}.dash .legend i.b{background:var(--s2)}
+.dash .scroll{overflow-x:auto}
+.dash table{font-size:14px}
+.dash th:nth-child(n),.dash td:nth-child(n){width:auto;padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+.dash th:nth-child(n){color:var(--muted);font-size:13px;font-weight:600}
+.dash th.t:nth-child(n),.dash td.t:nth-child(n){text-align:left}.dash td.wrapok:nth-child(n){white-space:normal;min-width:180px}
+.dash tr.on td{background:var(--wash)}
+.dash td button{border:0;background:none;padding:0;min-height:0;color:var(--s1)}
+.dash .people{max-height:520px;overflow:auto}
+.dash details{border-bottom:1px solid var(--rule)}.dash details summary{min-height:0;padding:9px 0;font-weight:400;word-break:keep-all}
+.dash details summary b{display:inline-block;min-width:62px}
+.dash .steps{list-style:none;margin:0 0 12px;padding:0 0 0 16px}.dash .steps time{display:inline-block;min-width:52px;color:var(--muted)}
+.dash .notes li{padding:9px 0;border-color:var(--rule)}.dash .notes small{color:var(--muted)}
+.dash .err{color:var(--bad);font-weight:600}
+.dash .login{max-width:360px;margin-top:15vh}.dash .login form{display:flex;gap:8px}.dash .login input{flex:1}

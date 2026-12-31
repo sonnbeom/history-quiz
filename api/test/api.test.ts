@@ -29,6 +29,7 @@ beforeAll(async () => {
   await run('0004_players.sql')
   await run('0005_visits.sql')
   await run('0006_events.sql')
+  await run('0007_ratings.sql')
   moved = [(await env.DB.prepare('SELECT * FROM attempts').all()).results, (await env.DB.prepare('SELECT * FROM results').all()).results]
   await env.DB.batch([env.DB.prepare('DELETE FROM attempts'), env.DB.prepare('DELETE FROM results')])
   await env.DB.prepare('INSERT INTO daily_puzzle VALUES (?,?),(?,?),(?,?)')
@@ -356,6 +357,7 @@ test('반응: 누른 것과 낸 이름을 시간순으로 보고, 뺀 기기는 
   await p.guess('gim-gu', D)
   await p.call('/event', { kind: 'share', date: D, round: 1 })
   await p.call('/event', { kind: 'share', date: D, round: 1 })
+  await p.call('/rate', { date: D, round: 1, level: 'fit' })
   const looker = client()
   await looker.call('/today')
   const quitter = client()
@@ -374,15 +376,31 @@ test('반응: 누른 것과 낸 이름을 시간순으로 보고, 뺀 기기는 
   expect(r.actions.share).toEqual({ people: 1, times: 2 })
   expect(r.wrong[0]).toEqual({ round: 1, name: '김구', names: [{ name: '세종대왕', people: 2 }] })
   expect(r.people[0]).toMatchObject({ via: 'kakao', solved: 1, round: 1, state: 'finished' })
-  expect(r.people[0].steps.map((s: any) => s.kind)).toEqual(['open', 'wrong', 'right', 'share', 'share'])
+  expect(r.people[0].steps.map((s: any) => s.kind)).toEqual(['open', 'wrong', 'right', 'share', 'share', 'rate'])
+  expect(r.ratings[0]).toEqual({ round: 1, easy: 0, fit: 1, hard: 0 })
   expect(r.people.map((x: any) => x.state).sort()).toEqual(['finished', 'looked', 'midway'])
   expect(JSON.stringify(r)).not.toContain(p.cookie().split('=')[1])
   const day = ((await (await admin('/stats')).json()) as any).days[0]
   expect([day.first_at, day.last_at]).toEqual(['2027-01-03T01:00:00.000Z', '2027-01-03T02:10:00.000Z'])
   await admin('/me', 'k1', p.cookie(), { excluded: true })
   const less = (await (await admin('/report?date=' + D)).json()) as any
-  expect(less).toMatchObject({ came: 2, played: 1 })
+  expect(less).toMatchObject({ came: 2, played: 1, ratings: [{ round: 1, fit: 0 }] })
   expect(less.people.every((x: any) => r.people.some((y: any) => y.no === x.no))).toBe(true) // 번호는 그대로
+})
+
+test('난이도 답: 끝난 인물에만, 바꿀 수 있고, 새로고침해도 남는다', async () => {
+  const p = client()
+  const say = (level: unknown, round: unknown = 1, date = TODAY) => p.call('/rate', { date, round, level })
+  expect((await p.call('/today')).json.rating).toBeUndefined()
+  expect((await say('fit')).status).toBe(409)
+  expect((await p.guess(ANSWER)).json.rating).toBeNull()
+  expect((await say('fit')).status).toBe(200)
+  expect((await say('hard')).status).toBe(200)
+  expect((await p.call('/today')).json.rating).toBe('hard')
+  expect((await say('fit', 2)).status).toBe(409) // 둘째 인물은 아직 안 끝났다
+  for (const bad of ['x', null, 1]) expect((await say(bad)).status).toBe(400)
+  expect((await say('fit', 0)).status).toBe(400)
+  expect((await say('fit', 1, '2027-01-03')).status).toBe(400)
 })
 
 test('반응은 한 브라우저가 하루 300줄까지만 남긴다', async () => {

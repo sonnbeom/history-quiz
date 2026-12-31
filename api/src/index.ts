@@ -4,7 +4,7 @@ import { adminStats, isAdmin } from './admin'
 import { isFigure, rankAll } from './content'
 import { isOpenDate, kstDate } from './date'
 import { allMessages, hideMessage, publicMessages, readDraft, saveMessage } from './messages'
-import { canPlay, currentRound, giveUp, loadState, puzzleOf, saveAttempt } from './game'
+import { canPlay, currentRound, giveUp, isLevel, loadState, rate, puzzleOf, saveAttempt } from './game'
 import { isKind, saveEvent } from './events'
 import { dayReport } from './report'
 import { isRobot, saveVisit, setExcluded, viaOf } from './players'
@@ -103,6 +103,15 @@ app.post('/give-up', async (c) => {
   if (!answer) return fail(c, 503, NO_PUZZLE)
   await giveUp(c.env.DB, id, date, round, via(c))
   return c.json(await loadState(c.env.DB, id, date, round, answer))
+})
+
+app.post('/rate', async (c) => {
+  const b = await body(c)
+  const round = roundOf(b.round, 1)
+  if (!isOpenDate(b.date)) return fail(c, 400, '이미 지나간 인물이오.')
+  if (!round || !isLevel(b.level)) return fail(c, 400, '잘못된 요청이오.')
+  if (!(await rate(c.env.DB, player(c), b.date, round, b.level))) return fail(c, 409, '놀이를 끝낸 뒤에 답할 수 있소.')
+  return c.json({ ok: true })
 })
 
 app.get('/ranking', async (c) => {

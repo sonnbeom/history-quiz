@@ -5,6 +5,9 @@ export type Status = 'playing' | 'solved' | 'gave_up'
 /** 카카오톡 안의 창인지, 그 밖의 브라우저인지 */
 export type Via = 'kakao' | 'browser'
 
+/** 끝난 인물이 어땠는지: 쉬웠소, 알맞소, 어려웠소 */
+export type Level = 'easy' | 'fit' | 'hard'
+
 export interface Scored {
   figure_id: string
   score: number
@@ -41,6 +44,8 @@ export interface GameState {
   hints: string[]
   /** 끝난 문제에만 있다 */
   answer?: Answer
+  /** 끝난 문제에만 있다. 아직 답하지 않았으면 null */
+  rating?: Level | null
 }
 
 /** 그날 round번째 인물의 현황 */
@@ -103,8 +108,8 @@ export interface AdminStep {
   at: string
   round: number | null
   /** gave_up은 포기, failed는 다섯 번을 다 쓴 것 */
-  kind: EventKind | 'right' | 'wrong' | 'gave_up' | 'failed'
-  /** 낸 이름 */
+  kind: EventKind | 'right' | 'wrong' | 'gave_up' | 'failed' | 'rate'
+  /** 낸 이름. rate이면 Level */
   name?: string
 }
 
@@ -132,6 +137,7 @@ export interface AdminReport {
   actions: Partial<Record<AdminStep['kind'], { people: number; times: number }>>
   /** 차례마다 자주 나온 오답 */
   wrong: { round: number; name: string; names: { name: string; people: number }[] }[]
+  ratings: { round: number; easy: number; fit: number; hard: number }[]
   people: AdminPerson[]
 }
 
