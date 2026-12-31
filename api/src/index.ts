@@ -5,7 +5,7 @@ import { isFigure, rankAll } from './content'
 import { isOpenDate, kstDate } from './date'
 import { allMessages, hideMessage, publicMessages, readDraft, saveMessage } from './messages'
 import { canPlay, currentRound, giveUp, loadState, puzzleOf, saveAttempt } from './game'
-import { setExcluded, viaOf } from './players'
+import { saveVisit, setExcluded, viaOf } from './players'
 
 type Env = { Bindings: { DB: D1Database; ADMIN_KEY?: string } }
 const app = new Hono<Env>().basePath('/api')
@@ -67,7 +67,8 @@ app.get('/today', async (c) => {
   if (!(await canPlay(c.env.DB, id, date, round))) return fail(c, 409, LOCKED)
   const answer = await puzzleOf(c.env.DB, date, round)
   if (!answer) return round === 1 ? fail(c, 503, NO_PUZZLE) : fail(c, 409, NO_MORE)
-  return c.json(await loadState(c.env.DB, id, date, round, answer))
+  const [state] = await Promise.all([loadState(c.env.DB, id, date, round, answer), saveVisit(c.env.DB, id, date, c.req.header('user-agent'))])
+  return c.json(state)
 })
 
 app.post('/guess', async (c) => {

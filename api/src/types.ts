@@ -46,9 +46,11 @@ export interface GameState {
 export interface AdminDay {
   date: string
   name: string
+  /** 놀이 화면을 연 사람(푼 사람 포함). 기록하기 전 날짜는 null */
+  visitors: number | null
   players: number
   guesses: number
-  /** 푼 사람 중 카카오톡 안에서 연 사람, 그 밖의 브라우저로 연 사람. 나머지는 모름(기록 전) */
+  /** 들어온 사람 중 카카오톡 안에서 연 사람, 그 밖의 브라우저로 연 사람. 나머지는 모름(기록 전) */
   kakao: number
   browser: number
   /** 첫 인물을 못 맞혔거나 포기한 사람 */
@@ -62,6 +64,8 @@ export interface AdminDay {
 export interface AdminStats {
   today: string
   last_puzzle: string | null
+  /** 놀이 화면을 연 사람. 2026-12-31 전은 푼 사람만 들어 있다 */
+  visitors: number
   players: number
   kakao: number
   browser: number

@@ -27,6 +27,7 @@ beforeAll(async () => {
   await run('0002_rounds.sql')
   await run('0003_messages.sql')
   await run('0004_players.sql')
+  await run('0005_visits.sql')
   moved = [(await env.DB.prepare('SELECT * FROM attempts').all()).results, (await env.DB.prepare('SELECT * FROM results').all()).results]
   await env.DB.batch([env.DB.prepare('DELETE FROM attempts'), env.DB.prepare('DELETE FROM results')])
   await env.DB.prepare('INSERT INTO daily_puzzle VALUES (?,?),(?,?),(?,?)')
@@ -60,7 +61,7 @@ test('시작: 힌트 하나, 정답 정보는 새지 않는다', async () => {
   expect(res.headers.get('set-cookie')).toMatch(/HttpOnly; Secure; SameSite=Lax/)
 })
 
-test('구경만 하면 DB에 쓰지 않는다', async () => {
+test('구경만 하면 시도로 남지 않는다', async () => {
   const before = await env.DB.prepare('SELECT COUNT(*) n FROM attempts').first('n')
   await client().call('/today')
   expect(await env.DB.prepare('SELECT COUNT(*) n FROM attempts').first('n')).toBe(before)
@@ -297,6 +298,40 @@ test('관리자 현황: 카톡과 브라우저를 나눠 세고, 뺀 기기는 �
   // 아직 놀지 않은 브라우저도 미리 뺄 수 있다
   const res = await admin('/me', '', { excluded: true })
   expect(await read(res.headers.get('set-cookie')!.split(';')[0])).toMatchObject({ me: true })
+})
+
+test('관리자 현황: 구경만 한 사람도 하루 한 번 세고, 로봇과 뺀 기기는 세지 않는다', async () => {
+  const admin = (path: string, cookie = '', body?: unknown) =>
+    app.request('https://localhost/api/admin' + path, {
+      headers: { authorization: 'Bearer k1', cookie, 'content-type': 'application/json' },
+      ...(body !== undefined && { method: 'POST', body: JSON.stringify(body) }),
+    }, { ...env, ADMIN_KEY: 'k1' })
+  const read = async () => {
+    const s = (await (await admin('/stats')).json()) as any
+    const d = s.days[0]
+    return [s.visitors, s.players, d.visitors, d.players, d.kakao, d.browser]
+  }
+  const before = await read()
+  const diff = async () => (await read()).map((n, i) => n - before[i]!)
+  const kakao = client('Mozilla/5.0 (iPhone) KAKAOTALK 25.1.0')
+  await kakao.call('/today')
+  await kakao.call('/today') // 새로고침해도 한 명
+  expect(await diff()).toEqual([1, 0, 1, 0, 1, 0])
+  const chrome = client()
+  await chrome.call('/today')
+  await chrome.guess(WRONG[0]) // 들어와서 풀면 양쪽에 한 명씩
+  expect(await diff()).toEqual([2, 1, 2, 1, 1, 1])
+  expect((await client('Mozilla/5.0 (compatible; Googlebot/2.1)').call('/today')).status).toBe(200)
+  expect(await diff()).toEqual([2, 1, 2, 1, 1, 1])
+  await admin('/me', kakao.cookie(), { excluded: true })
+  expect(await diff()).toEqual([1, 1, 1, 1, 0, 1])
+})
+
+test('접속을 못 적어도 놀이는 된다', async () => {
+  const { saveVisit } = await import('../src/players')
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  await expect(saveVisit({ prepare() { throw new Error('탈') } } as any, 'x', TODAY, 'Chrome')).resolves.toBeUndefined()
+  log.mockRestore()
 })
 
 test('한마디: 공개 글만 남에게 보이고, 비공개 글은 관리자만 본다', async () => {

@@ -122,6 +122,7 @@ export default function Admin() {
     await load(key)
   }
 
+  const now = stats?.days.find((d) => d.date === stats.today)
   const day = stats?.days.find((d) => d.date === date) ?? stats?.days[0]
   return (
     <>
@@ -144,30 +145,31 @@ export default function Admin() {
           <>
             <section className="leaf">
               <dl>
-                <div><dt>오늘 푼 사람</dt><dd>{stats.days.find((d) => d.date === stats.today)?.players ?? 0}명</dd></div>
-                <div><dt>지금까지</dt><dd>{stats.players}명</dd></div>
-                <div><dt>이틀 이상</dt><dd>{stats.returned}명</dd></div>
-                <div><dt>카톡</dt><dd>{stats.kakao}명</dd></div>
-                <div><dt>브라우저</dt><dd>{stats.browser}명</dd></div>
+                <div><dt>오늘 들어온 사람</dt><dd>{now?.visitors ?? 0}명</dd></div>
+                <div><dt>오늘 푼 사람</dt><dd>{now?.players ?? 0}명</dd></div>
+                <div><dt>이틀 이상 푼 사람</dt><dd>{stats.returned}명</dd></div>
+                <div><dt>모두 들어온 사람</dt><dd>{stats.visitors}명</dd></div>
+                <div><dt>모두 푼 사람</dt><dd>{stats.players}명</dd></div>
+                <div><dt>카톡 / 브라우저</dt><dd>{stats.kakao} / {stats.browser}명</dd></div>
               </dl>
-              <p className="src">이름을 하나라도 내거나 포기한 사람만 셉니다. 못 맞힘에는 포기도 들어갑니다. 구경만 한 사람은 빠지고, 다른 기기나 브라우저로 들어오면 따로 셉니다. 준비된 마지막 문제는 {stats.last_puzzle ? dayText(stats.last_puzzle) : '없음'}입니다.</p>
-              <p className="src">카톡은 카카오톡 안에서 바로 연 사람이고, 카톡 링크를 크롬·사파리로 연 사람은 브라우저에 듭니다. 2026년 12월 31일 이 기능을 넣기 전에만 온 {stats.players - stats.kakao - stats.browser}명은 어느 쪽인지 모릅니다.</p>
+              <p className="src">들어온 사람은 놀이 화면을 연 사람(푼 사람 포함), 푼 사람은 이름을 하나라도 내거나 포기한 사람입니다. 같은 브라우저로 여러 번 와도 한 명이고, 다른 기기나 브라우저로 오면 따로 셉니다. 구경만 한 사람은 2026년 12월 31일부터 세서, 그 전은 푼 사람만 들어 있습니다. 준비된 마지막 문제는 {stats.last_puzzle ? dayText(stats.last_puzzle) : '없음'}입니다.</p>
+              <p className="src">카톡은 카카오톡 안에서 바로 연 사람이고, 카톡 링크를 크롬·사파리로 연 사람은 브라우저에 듭니다. 들어온 사람 중 {stats.visitors - stats.kakao - stats.browser}명은 기록하기 전에 와서 어느 쪽인지 모릅니다.</p>
             </section>
             <section className="leaf">
               <h2>내 기기</h2>
-              <p>{stats.me_excluded ? '이 기기는 집계에서 빠져 있습니다.' : '이 기기로 푼 것도 집계에 들어갑니다.'}</p>
+              <p>{stats.me_excluded ? '이 기기는 집계에서 빠져 있습니다.' : '이 기기로 들어오거나 푼 것도 집계에 들어갑니다.'}</p>
               <button onClick={() => void toggleMe()}>{stats.me_excluded ? '다시 넣기' : '이 기기는 빼기'}</button>
               <p className="src">지금 연 브라우저만 바뀌고, 전에 푼 기록도 함께 빠집니다. 휴대폰, 카카오톡 안, 다른 브라우저에서도 각각 이 페이지를 열어 눌러 주세요.</p>
             </section>
             <section className="leaf">
               <h2>날짜별</h2>
               <div className="scroll"><table className="days">
-                <thead><tr><th>날짜</th><th>인물</th><th>푼 사람</th><th>카톡</th><th>브라우저</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th><th>최다 맞힘</th></tr></thead>
+                <thead><tr><th>날짜</th><th>인물</th><th>들어온 사람</th><th>카톡</th><th>브라우저</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th><th>최다 맞힘</th></tr></thead>
                 <tbody>
                   {stats.days.map((d) => (
                     <tr key={d.date} className={d === day ? 'new' : undefined}>
                       <td><button aria-pressed={d === day} onClick={() => setDate(d.date)}>{dayText(d.date)}</button></td>
-                      <td>{d.name}</td><td>{d.players}</td><td>{d.kakao}</td><td>{d.browser}</td><td>{sum(d)} ({percent(sum(d), d.players)})</td><td>{d.gave_up}</td><td>{average(d)}</td><td>{d.best}명</td>
+                      <td>{d.name}</td><td>{d.visitors ?? '모름'}</td><td>{d.kakao}</td><td>{d.browser}</td><td>{d.players}</td><td>{sum(d)} ({percent(sum(d), d.players)})</td><td>{d.gave_up}</td><td>{average(d)}</td><td>{d.best}명</td>
                     </tr>
                   ))}
                 </tbody>

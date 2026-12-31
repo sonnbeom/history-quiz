@@ -7,6 +7,22 @@ export const viaOf = (userAgent: string | undefined): Via => (/KAKAOTALK/i.test(
 export const rememberPlayer = (db: D1Database, player: string, via: Via) =>
   db.prepare('INSERT INTO players (player_id, via) VALUES (?, ?) ON CONFLICT DO UPDATE SET via = excluded.via WHERE players.via IS NULL').bind(player, via)
 
+/** 검색 로봇 등은 접속으로 세지 않는다. Cubot은 휴대폰 이름이다. */
+const ROBOT = /(?<!cu)bot|crawl|spider|slurp|yeti|headless/i
+
+/** 놀이 화면을 연 것을 하루 한 번 적는다. 못 적어도 놀이는 막지 않는다. */
+export async function saveVisit(db: D1Database, player: string, date: string, userAgent: string | undefined) {
+  if (!userAgent || ROBOT.test(userAgent)) return
+  try {
+    await db.batch([
+      db.prepare('INSERT INTO visits (date, player_id) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(date, player),
+      rememberPlayer(db, player, viaOf(userAgent)),
+    ])
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 export async function isExcluded(db: D1Database, player: string | null) {
   return !!player && !!(await db.prepare('SELECT 1 AS ok FROM players WHERE player_id = ? AND excluded = 1').bind(player).first())
 }
