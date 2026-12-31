@@ -71,6 +71,9 @@ export interface AdminDay {
   best: number
   /** 첫 인물을 몇 번 만에 맞혔는지와 그 사람 수 */
   solved: { tries: number; people: number }[]
+  /** 그날 첫 행동과 마지막 행동 시각(UTC). 없으면 null */
+  first_at: string | null
+  last_at: string | null
   /** 그날 나온 인물 모두. 차례 순서 */
   rounds: AdminRound[]
 }
@@ -90,6 +93,46 @@ export interface AdminStats {
   days: AdminDay[]
   /** 내일부터의 문제 */
   upcoming: { date: string; name: string }[]
+}
+
+/** 화면에서 보내는 행동. save는 그림 저장, source는 출처 링크 */
+export type EventKind = 'open' | 'next' | 'share' | 'save' | 'ranking' | 'source' | 'notes' | 'rules'
+
+export interface AdminStep {
+  /** UTC */
+  at: string
+  round: number | null
+  /** gave_up은 포기, failed는 다섯 번을 다 쓴 것 */
+  kind: EventKind | 'right' | 'wrong' | 'gave_up' | 'failed'
+  /** 낸 이름 */
+  name?: string
+}
+
+export interface AdminPerson {
+  /** 처음 온 차례. 날이 바뀌어도 같다 */
+  no: number
+  via: Via | null
+  solved: number
+  /** 마지막으로 푼 차례. 구경만 했으면 0 */
+  round: number
+  state: 'looked' | 'midway' | 'finished'
+  steps: AdminStep[]
+}
+
+export interface AdminReport {
+  date: string
+  came: number
+  played: number
+  first_done: number
+  second: number
+  /** 푼 사람이 머문 시간의 가운데값(분) */
+  minutes: number | null
+  /** 한국 시간 0~23시에 무엇이든 한 사람 수 */
+  hours: number[]
+  actions: Partial<Record<AdminStep['kind'], { people: number; times: number }>>
+  /** 차례마다 자주 나온 오답 */
+  wrong: { round: number; name: string; names: { name: string; people: number }[] }[]
+  people: AdminPerson[]
 }
 
 export interface Message {

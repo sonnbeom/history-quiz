@@ -28,6 +28,7 @@ beforeAll(async () => {
   await run('0003_messages.sql')
   await run('0004_players.sql')
   await run('0005_visits.sql')
+  await run('0006_events.sql')
   moved = [(await env.DB.prepare('SELECT * FROM attempts').all()).results, (await env.DB.prepare('SELECT * FROM results').all()).results]
   await env.DB.batch([env.DB.prepare('DELETE FROM attempts'), env.DB.prepare('DELETE FROM results')])
   await env.DB.prepare('INSERT INTO daily_puzzle VALUES (?,?),(?,?),(?,?)')
@@ -334,6 +335,64 @@ test('관리자 현황: 구경만 한 사람도 하루 한 번 세고, 로봇과
   expect(await diff()).toEqual([2, 1, 2, 1, 1, 1])
   await admin('/me', kakao.cookie(), { excluded: true })
   expect(await diff()).toEqual([1, 1, 1, 1, 0, 1])
+})
+
+test('반응: 누른 것과 낸 이름을 시간순으로 보고, 뺀 기기는 빠진다', async () => {
+  const admin = (path: string, key = 'k1', cookie = '', body?: unknown) =>
+    app.request('https://localhost/api/admin' + path, {
+      headers: { authorization: `Bearer ${key}`, cookie, 'content-type': 'application/json' },
+      ...(body !== undefined && { method: 'POST', body: JSON.stringify(body) }),
+    }, { ...env, ADMIN_KEY: 'k1' })
+  const D = '2027-01-03'
+  await env.DB.prepare('DELETE FROM visits WHERE date = ?').bind(D).run() // 다른 시험이 화면만 연 날이다
+  vi.setSystemTime('2027-01-03T01:00:00Z') // 한국 10시
+  const p = client('Mozilla/5.0 KAKAOTALK 25')
+  expect((await p.call('/event', { kind: 'open' })).status).toBe(200) // 쿠키가 없으면 안 적는다
+  await p.call('/today')
+  await p.call('/event', { kind: 'open', date: D, round: 1 })
+  vi.setSystemTime('2027-01-03T01:04:00Z')
+  await p.guess('sejong', D)
+  vi.setSystemTime('2027-01-03T02:10:00Z') // 11시
+  await p.guess('gim-gu', D)
+  await p.call('/event', { kind: 'share', date: D, round: 1 })
+  await p.call('/event', { kind: 'share', date: D, round: 1 })
+  const looker = client()
+  await looker.call('/today')
+  const quitter = client()
+  await quitter.guess('sejong', D)
+  for (const bad of [{ kind: 'x' }, {}, { kind: 'open', round: 0 }]) expect((await p.call('/event', bad)).status).toBe(400)
+  const robot = client('Googlebot/2.1')
+  await robot.call('/today')
+  await robot.call('/event', { kind: 'open' })
+
+  expect((await admin('/report?date=' + D, 'k2')).status).toBe(401)
+  for (const bad of ['', 'x', '2027-01-04']) expect((await admin('/report?date=' + bad)).status).toBe(400)
+  const r = (await (await admin('/report?date=' + D)).json()) as any
+  expect(r).toMatchObject({ came: 3, played: 2, first_done: 1, second: 0 })
+  expect(r.minutes).toBe(35) // 70분과 0분의 가운데
+  expect([r.hours[10], r.hours[11], r.hours.reduce((a: number, b: number) => a + b)]).toEqual([1, 2, 3])
+  expect(r.actions.share).toEqual({ people: 1, times: 2 })
+  expect(r.wrong[0]).toEqual({ round: 1, name: '김구', names: [{ name: '세종대왕', people: 2 }] })
+  expect(r.people[0]).toMatchObject({ via: 'kakao', solved: 1, round: 1, state: 'finished' })
+  expect(r.people[0].steps.map((s: any) => s.kind)).toEqual(['open', 'wrong', 'right', 'share', 'share'])
+  expect(r.people.map((x: any) => x.state).sort()).toEqual(['finished', 'looked', 'midway'])
+  expect(JSON.stringify(r)).not.toContain(p.cookie().split('=')[1])
+  const day = ((await (await admin('/stats')).json()) as any).days[0]
+  expect([day.first_at, day.last_at]).toEqual(['2027-01-03T01:00:00.000Z', '2027-01-03T02:10:00.000Z'])
+  await admin('/me', 'k1', p.cookie(), { excluded: true })
+  const less = (await (await admin('/report?date=' + D)).json()) as any
+  expect(less).toMatchObject({ came: 2, played: 1 })
+  expect(less.people.every((x: any) => r.people.some((y: any) => y.no === x.no))).toBe(true) // 번호는 그대로
+})
+
+test('반응은 한 브라우저가 하루 300줄까지만 남긴다', async () => {
+  const p = client()
+  await p.call('/today')
+  const id = p.cookie().split('=')[1]
+  await env.DB.prepare("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 299) INSERT INTO events (player_id, date, kind, created_at) SELECT ?, ?, 'open', 't' FROM n").bind(id, TODAY).run()
+  for (let i = 0; i < 3; i++) await p.call('/event', { kind: 'open' })
+  expect(await env.DB.prepare('SELECT COUNT(*) n FROM events WHERE player_id = ?').bind(id).first('n')).toBe(300)
+  await env.DB.prepare('DELETE FROM events WHERE player_id = ?').bind(id).run()
 })
 
 test('접속을 못 적어도 놀이는 된다', async () => {

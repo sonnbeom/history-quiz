@@ -67,10 +67,16 @@ export function App() {
   const [talk, setTalk] = useState(false)
   const rules = useRef<HTMLDialogElement>(null)
 
+  const opened = useRef(false)
+
   const load = useCallback(async () => {
     setError('')
     try {
-      setState(await api.today())
+      const now = await api.today()
+      setState(now)
+      // 첫 응답이 쿠키를 만든 뒤에 적는다.
+      if (!opened.current) api.note('open', now)
+      opened.current = true
       setAll(null)
       setFull(false)
       setMessage('')
@@ -111,12 +117,14 @@ export function App() {
     })
 
   const next = () =>
-    act(() => api.today(state!.round + 1), () => {
+    act(() => api.today(state!.round + 1), (s) => {
+      api.note('next', s)
       setAll(null)
       setFull(false)
     })
 
   async function toggleFull() {
+    if (!full) api.note('ranking', state!)
     if (full || all) return setFull(!full)
     setMessage('')
     setBusy(true)
@@ -135,8 +143,8 @@ export function App() {
         <div className="wrap">
           <h1>뉘시오</h1>
           <p>{state && dayText(state.date)}</p>
-          <button aria-haspopup="dialog" onClick={() => setTalk(true)}><span className="wide">만든 이에게 </span>한마디</button>
-          <button aria-haspopup="dialog" onClick={() => rules.current?.showModal()}>노는 법</button>
+          <button aria-haspopup="dialog" onClick={() => { api.note('notes', state ?? undefined); setTalk(true) }}><span className="wide">만든 이에게 </span>한마디</button>
+          <button aria-haspopup="dialog" onClick={() => { api.note('rules', state ?? undefined); rules.current?.showModal() }}>노는 법</button>
         </div>
       </header>
       <Scene state={state} />

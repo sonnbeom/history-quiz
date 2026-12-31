@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { GameState } from './api'
+import { note as record, type GameState } from './api'
 import { download, makeCard } from './card'
 import { about, bestRank, dayText, kstToday, shareText } from './format'
 
@@ -29,6 +29,7 @@ export function Done({ state, full, busy, message, onToggleFull, onNext, onNewDa
   const over = kstToday() !== state.date
 
   async function save() {
+    record('save', state)
     setSaving(true)
     setNote('그림을 그리는 중이오.')
     try {
@@ -42,6 +43,7 @@ export function Done({ state, full, busy, message, onToggleFull, onNext, onNewDa
 
   /** 정답은 넣지 않는다. 공유 창이 없는 브라우저(PC, 일부 앱 안 화면)에서는 글을 복사한다. */
   async function share() {
+    record('share', state)
     const text = shareText(state)
     const url = location.origin
     try {
@@ -69,7 +71,7 @@ export function Done({ state, full, busy, message, onToggleFull, onNext, onNewDa
       </dl>
       <ul>{a.achievements.map((t) => <li key={t}>{t}</li>)}</ul>
       <p className="src">
-        출처: {a.sources.map((s, i) => <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></span>)}
+        출처: {a.sources.map((s, i) => <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer" onClick={() => record('source', state)}>{s.title}</a></span>)}
       </p>
       <div className="under">
         {over

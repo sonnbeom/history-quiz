@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { AdminDay, AdminMessage, AdminStats } from '../../api/src/types'
 import { dayText } from './format'
+import { clock, Report } from './Report'
 
 const KEY = 'nwisio-admin'
 const sum = (d: AdminDay) => d.solved.reduce((s, x) => s + x.people, 0)
@@ -182,19 +183,20 @@ export default function Admin() {
             </section>
             <section className="leaf">
               <h2>날짜별</h2>
-              <p className="src">인물과 맞힘·못 맞힘·평균 시도는 첫 인물 것입니다. 날짜를 누르면 그날 나온 인물이 모두 아래에 나옵니다.</p>
+              <p className="src">인물과 맞힘·못 맞힘·평균 시도는 첫 인물 것입니다. 시간은 그날 첫 행동부터 마지막 행동까지입니다. 날짜를 누르면 그날의 자세한 반응이 아래에 나옵니다.</p>
               <div className="scroll"><table className="days">
-                <thead><tr><th>날짜</th><th>인물</th><th>들어온 사람</th><th>카톡</th><th>브라우저</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th><th>최다 맞힘</th></tr></thead>
+                <thead><tr><th>날짜</th><th>시간</th><th>인물</th><th>들어온 사람</th><th>카톡</th><th>브라우저</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th><th>최다 맞힘</th></tr></thead>
                 <tbody>
                   {stats.days.map((d) => (
                     <tr key={d.date} className={d === day ? 'new' : undefined}>
                       <td><button aria-pressed={d === day} onClick={() => setDate(d.date)}>{dayText(d.date)}</button></td>
-                      <td>{d.name}</td><td>{d.visitors ?? '모름'}</td><td>{d.kakao}</td><td>{d.browser}</td><td>{d.players}</td><td>{sum(d)} ({percent(sum(d), d.players)})</td><td>{d.gave_up}</td><td>{average(d)}</td><td>{d.best}명</td>
+                      <td>{d.first_at && d.last_at ? `${clock(d.first_at, d.date)}~${clock(d.last_at, d.date)}` : '-'}</td><td>{d.name}</td><td>{d.visitors ?? '모름'}</td><td>{d.kakao}</td><td>{d.browser}</td><td>{d.players}</td><td>{sum(d)} ({percent(sum(d), d.players)})</td><td>{d.gave_up}</td><td>{average(d)}</td><td>{d.best}명</td>
                     </tr>
                   ))}
                 </tbody>
               </table></div>
             </section>
+            {day && <Report date={day.date} adminKey={key} stamp={stats} />}
             {day && <Rounds day={day} />}
             {day && <Detail day={day} />}
             <Notes adminKey={key} />

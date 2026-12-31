@@ -1,4 +1,4 @@
-import type { GameState, MessagePage, Scored } from '../../api/src/types'
+import type { EventKind, GameState, MessagePage, Scored } from '../../api/src/types'
 export type { Answer, Attempt, GameState, MessagePage, Scored } from '../../api/src/types'
 
 export class ApiError extends Error {
@@ -24,6 +24,16 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   const data = await res.json().catch(() => null)
   if (!res.ok || !data) throw new ApiError(data?.error ?? '서버에 탈이 났소.', res.status)
   return data as T
+}
+
+/** 반응을 적는다. 실패해도 놀이에는 상관없으니 기다리지도 알리지도 않는다. */
+export function note(kind: EventKind, at?: { date: string; round: number }) {
+  void fetch('/api/event', {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ kind, date: at?.date, round: at?.round }),
+  }).catch(() => {})
 }
 
 /** round가 없으면 하던 차례를 준다. */

@@ -5,7 +5,9 @@ import { isFigure, rankAll } from './content'
 import { isOpenDate, kstDate } from './date'
 import { allMessages, hideMessage, publicMessages, readDraft, saveMessage } from './messages'
 import { canPlay, currentRound, giveUp, loadState, puzzleOf, saveAttempt } from './game'
-import { saveVisit, setExcluded, viaOf } from './players'
+import { isKind, saveEvent } from './events'
+import { dayReport } from './report'
+import { isRobot, saveVisit, setExcluded, viaOf } from './players'
 
 type Env = { Bindings: { DB: D1Database; ADMIN_KEY?: string } }
 const app = new Hono<Env>().basePath('/api')
@@ -117,6 +119,17 @@ app.get('/ranking', async (c) => {
   return c.json(rankAll(answer))
 })
 
+/** 반응 기록. 쿠키가 아직 없으면 누구인지 이을 수 없어 적지 않는다. */
+app.post('/event', async (c) => {
+  const b = await body(c)
+  const round = roundOf(b.round, 1)
+  if (!isKind(b.kind) || !round) return fail(c, 400, '잘못된 요청이오.')
+  const id = oldPlayer(c)
+  if (id && !isRobot(c.req.header('user-agent')))
+    await saveEvent(c.env.DB, id, isOpenDate(b.date) ? b.date : kstDate(), b.round === undefined ? null : round, b.kind)
+  return c.json({ ok: true })
+})
+
 app.get('/messages', async (c) => {
   const page = Number(c.req.query('page') ?? 1)
   if (!Number.isSafeInteger(page) || page < 1) return fail(c, 400, '잘못된 요청이오.')
@@ -148,6 +161,12 @@ app.post('/admin/messages/:id', async (c) => {
 
 app.get('/admin/stats', async (c) => {
   return c.json(await adminStats(c.env.DB, oldPlayer(c)))
+})
+
+app.get('/admin/report', async (c) => {
+  const date = c.req.query('date') ?? ''
+  if (!/^\d{4}-\d\d-\d\d$/.test(date) || date > kstDate()) return fail(c, 400, '잘못된 요청이오.')
+  return c.json(await dayReport(c.env.DB, date))
 })
 
 /** 지금 이 브라우저를 현황에서 빼거나 다시 넣는다. */

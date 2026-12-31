@@ -98,3 +98,6 @@ textarea{width:100%;font:inherit;padding:10px 14px;border:2px solid var(--ink);b
 .ask{width:min(380px,calc(100vw - 32px))}.ask p{margin:0 0 18px;word-break:keep-all}.ask .row button{flex:1}
 .streak{margin:0 0 12px;color:var(--red);font-weight:700}
 #ask form .go,.foot>button{flex:none;width:118px;min-height:50px;padding:0}
+.adm .dist th:nth-child(n){width:140px}
+.adm details{border-bottom:1px solid var(--line)}.adm details summary{padding-block:10px;word-break:keep-all}
+.steps{margin:0 0 12px;padding-left:4px;list-style:none}.steps time{display:inline-block;min-width:56px;color:var(--soft)}
