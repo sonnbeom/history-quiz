@@ -26,6 +26,7 @@ beforeAll(async () => {
   await env.DB.prepare("INSERT INTO results VALUES ('old','2026-12-30','solved',2,'t2')").run()
   await run('0002_rounds.sql')
   await run('0003_messages.sql')
+  await run('0004_players.sql')
   moved = [(await env.DB.prepare('SELECT * FROM attempts').all()).results, (await env.DB.prepare('SELECT * FROM results').all()).results]
   await env.DB.batch([env.DB.prepare('DELETE FROM attempts'), env.DB.prepare('DELETE FROM results')])
   await env.DB.prepare('INSERT INTO daily_puzzle VALUES (?,?),(?,?),(?,?)')
@@ -37,18 +38,18 @@ beforeEach(() => {
   vi.setSystemTime('2027-01-01T15:00:00Z') // 한국 시간 1월 2일 0시
 })
 
-function client() {
+function client(ua = 'Mozilla/5.0 Chrome/140') {
   let cookie = ''
   const call = async (path: string, body?: unknown) => {
     const res = await app.request('https://localhost/api' + path, {
-      headers: { cookie, 'content-type': 'application/json' },
+      headers: { cookie, 'content-type': 'application/json', 'user-agent': ua },
       ...(body !== undefined && { method: 'POST', body: JSON.stringify(body) }),
     }, env)
     cookie = res.headers.get('set-cookie')?.split(';')[0] ?? cookie
     return { status: res.status, text: await res.clone().text(), json: (await res.json()) as any, res }
   }
   const guess = (figure_id: unknown, date = TODAY, round?: unknown) => call('/guess', { date, figure_id, round })
-  return { call, guess, }
+  return { call, guess, cookie: () => cookie }
 }
 
 test('시작: 힌트 하나, 정답 정보는 새지 않는다', async () => {
@@ -252,6 +253,50 @@ test('관리자 현황: 열쇠가 있어야 보인다', async () => {
   expect(b.best).toBeGreaterThanOrEqual(2)
   const two = (d: any) => d.solved.find((s: any) => s.tries === 2)?.people ?? 0
   expect(two(b) - two(a)).toBe(1)
+})
+
+test('관리자 현황: 카톡과 브라우저를 나눠 세고, 뺀 기기는 세지 않는다', async () => {
+  const admin = (path: string, cookie = '', body?: unknown, key = 'k1') =>
+    app.request('https://localhost/api/admin' + path, {
+      headers: { authorization: `Bearer ${key}`, cookie, 'content-type': 'application/json' },
+      ...(body !== undefined && { method: 'POST', body: JSON.stringify(body) }),
+    }, { ...env, ADMIN_KEY: 'k1' })
+  const read = async (cookie = '') => {
+    const s = (await (await admin('/stats', cookie)).json()) as any
+    const d = s.days[0]
+    return { me: s.me_excluded, all: [s.players, s.kakao, s.browser], day: [d.players, d.kakao, d.browser, d.guesses, d.gave_up] }
+  }
+  const before = await read()
+  const kakao = client('Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile KAKAOTALK 25.1.0')
+  const chrome = client()
+  const old = client()
+  await kakao.guess(WRONG[0])
+  await chrome.guess(WRONG[0])
+  await chrome.call('/give-up', { date: TODAY, round: 1 })
+  await old.guess(WRONG[0])
+  await env.DB.prepare('DELETE FROM players WHERE player_id = ?').bind(old.cookie().split('=')[1]).run() // 표가 생기기 전에 온 사람
+  const diff = (a: number[], b: number[]) => b.map((n, i) => n - a[i]!)
+  const after = await read(chrome.cookie())
+  expect(after.me).toBe(false)
+  expect(diff(before.all, after.all)).toEqual([3, 1, 1])
+  expect(diff(before.day, after.day)).toEqual([3, 1, 1, 3, 1])
+
+  expect((await admin('/me', chrome.cookie(), { excluded: true }, 'k2')).status).toBe(401)
+  expect((await admin('/me', chrome.cookie(), { excluded: 1 })).status).toBe(400)
+  expect((await admin('/me', chrome.cookie(), { excluded: true })).status).toBe(200)
+  const out = await read(chrome.cookie())
+  expect(out.me).toBe(true)
+  expect(diff(before.all, out.all)).toEqual([2, 1, 0])
+  expect(diff(before.day, out.day)).toEqual([2, 1, 0, 2, 0])
+  await chrome.call('/today?round=2')
+  await chrome.guess(WRONG[1], TODAY, 2) // 뺀 뒤에 더 풀어도 계속 빠진다
+  expect((await read()).day).toEqual(out.day)
+  await admin('/me', chrome.cookie(), { excluded: false })
+  expect(diff(before.all, (await read()).all)).toEqual([3, 1, 1])
+
+  // 아직 놀지 않은 브라우저도 미리 뺄 수 있다
+  const res = await admin('/me', '', { excluded: true })
+  expect(await read(res.headers.get('set-cookie')!.split(';')[0])).toMatchObject({ me: true })
 })
 
 test('한마디: 공개 글만 남에게 보이고, 비공개 글은 관리자만 본다', async () => {

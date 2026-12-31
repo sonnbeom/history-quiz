@@ -5,6 +5,7 @@ import { isFigure, rankAll } from './content'
 import { isOpenDate, kstDate } from './date'
 import { allMessages, hideMessage, publicMessages, readDraft, saveMessage } from './messages'
 import { canPlay, currentRound, giveUp, loadState, puzzleOf, saveAttempt } from './game'
+import { setExcluded, viaOf } from './players'
 
 type Env = { Bindings: { DB: D1Database; ADMIN_KEY?: string } }
 const app = new Hono<Env>().basePath('/api')
@@ -12,15 +13,22 @@ const app = new Hono<Env>().basePath('/api')
 const COOKIE = 'player'
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
+/** 이미 있는 익명 쿠키. 없거나 이상하면 null */
+function oldPlayer(c: Context<Env>) {
+  const id = getCookie(c, COOKIE)
+  return id && UUID.test(id) ? id : null
+}
+
 /** 익명 쿠키를 읽고, 없으면 만든다. */
 function player(c: Context<Env>) {
-  const old = getCookie(c, COOKIE)
-  const id = old && UUID.test(old) ? old : crypto.randomUUID()
+  const id = oldPlayer(c) ?? crypto.randomUUID()
   // secure는 https에서만 켠다. 같은 와이파이의 휴대폰은 http로 연습판에 붙는다.
   // 올 때마다 기한을 늘린다(브라우저 상한이 400일).
   setCookie(c, COOKIE, id, { path: '/', httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite: 'Lax', maxAge: 400 * 86_400 })
   return id
 }
+
+const via = (c: Context<Env>) => viaOf(c.req.header('user-agent'))
 
 const fail = (c: Context<Env>, status: 400 | 401 | 403 | 404 | 409 | 429 | 503, error: string) => c.json({ error }, status)
 const NO_PUZZLE = '아직 인물이 당도하지 않았소.'
@@ -73,7 +81,7 @@ app.post('/guess', async (c) => {
   if (!(await canPlay(c.env.DB, id, date, round))) return fail(c, 409, LOCKED)
   const answer = await puzzleOf(c.env.DB, date, round)
   if (!answer) return fail(c, 503, NO_PUZZLE)
-  await saveAttempt(c.env.DB, id, date, round, figure_id, answer)
+  await saveAttempt(c.env.DB, id, date, round, figure_id, answer, via(c))
   const state = await loadState(c.env.DB, id, date, round, answer)
   // 이미 낸 인물이면 목록에 있으므로 그대로 돌려준다. 없으면 끝난 문제라 저장되지 않은 것이다.
   if (!state.attempts.some((a) => a.figure_id === figure_id)) return fail(c, 409, '이미 끝난 놀이오.')
@@ -90,7 +98,7 @@ app.post('/give-up', async (c) => {
   if (!(await canPlay(c.env.DB, id, date, round))) return fail(c, 409, LOCKED)
   const answer = await puzzleOf(c.env.DB, date, round)
   if (!answer) return fail(c, 503, NO_PUZZLE)
-  await giveUp(c.env.DB, id, date, round)
+  await giveUp(c.env.DB, id, date, round, via(c))
   return c.json(await loadState(c.env.DB, id, date, round, answer))
 })
 
@@ -138,7 +146,15 @@ app.post('/admin/messages/:id', async (c) => {
 })
 
 app.get('/admin/stats', async (c) => {
-  return c.json(await adminStats(c.env.DB))
+  return c.json(await adminStats(c.env.DB, oldPlayer(c)))
+})
+
+/** 지금 이 브라우저를 현황에서 빼거나 다시 넣는다. */
+app.post('/admin/me', async (c) => {
+  const { excluded } = await body(c)
+  if (typeof excluded !== 'boolean') return fail(c, 400, '잘못된 요청이오.')
+  await setExcluded(c.env.DB, player(c), via(c), excluded)
+  return c.json({ ok: true })
 })
 
 app.notFound((c) => c.json({ error: '없는 주소요.' }, 404))

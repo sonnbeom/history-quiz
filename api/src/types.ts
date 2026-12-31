@@ -2,6 +2,9 @@
 /** gave_up은 다섯 번 안에 못 맞혔거나 포기한 것 */
 export type Status = 'playing' | 'solved' | 'gave_up'
 
+/** 카카오톡 안의 창인지, 그 밖의 브라우저인지 */
+export type Via = 'kakao' | 'browser'
+
 export interface Scored {
   figure_id: string
   score: number
@@ -45,6 +48,9 @@ export interface AdminDay {
   name: string
   players: number
   guesses: number
+  /** 푼 사람 중 카카오톡 안에서 연 사람, 그 밖의 브라우저로 연 사람. 나머지는 모름(기록 전) */
+  kakao: number
+  browser: number
   /** 첫 인물을 못 맞혔거나 포기한 사람 */
   gave_up: number
   /** 한 사람이 그날 맞힌 인물 수 중 가장 많은 것 */
@@ -57,6 +63,10 @@ export interface AdminStats {
   today: string
   last_puzzle: string | null
   players: number
+  kakao: number
+  browser: number
+  /** 지금 이 브라우저를 현황에서 뺐는지 */
+  me_excluded: boolean
   /** 이틀 이상 푼 사람 */
   returned: number
   days: AdminDay[]

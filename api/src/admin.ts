@@ -1,5 +1,6 @@
 import { answerOf } from './content'
 import { kstDate } from './date'
+import { isExcluded } from './players'
 import type { AdminStats } from './types'
 
 const digest = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))
@@ -11,16 +12,19 @@ export async function isAdmin(header: string | undefined, key: string | undefine
   return a.reduce((diff, v, i) => diff | (v ^ b[i]!), 0) === 0
 }
 
-/** 날짜별 이용 현황. 이름을 하나라도 내거나 포기한 사람만 센다. 오늘 정답과 다가올 문제도 들어 있으니 열쇠를 확인한 뒤에만 부른다. */
-export async function adminStats(db: D1Database): Promise<AdminStats> {
+/** 날짜별 이용 현황. 이름을 하나라도 내거나 포기한 사람만 세고, '이 기기는 빼기'를 누른 브라우저는 뺀다. 오늘 정답과 다가올 문제도 들어 있으니 열쇠를 확인한 뒤에만 부른다. */
+export async function adminStats(db: D1Database, me: string | null): Promise<AdminStats> {
   const today = kstDate()
-  const played = '(SELECT player_id, date, 1 AS guess FROM attempts UNION ALL SELECT player_id, date, 0 FROM results)'
+  const counted = 'player_id NOT IN (SELECT player_id FROM players WHERE excluded = 1)'
+  const played = `(SELECT player_id, date, 1 AS guess FROM attempts WHERE ${counted} UNION ALL SELECT player_id, date, 0 FROM results WHERE ${counted})`
+  const via = "COUNT(DISTINCT CASE WHEN via = 'kakao' THEN player_id END) AS kakao, COUNT(DISTINCT CASE WHEN via = 'browser' THEN player_id END) AS browser"
+  const meExcluded = await isExcluded(db, me)
   const [puzzles, tries, results, people, best] = await db.batch<any>([
     db.prepare('SELECT date, figure_id FROM daily_puzzle ORDER BY date'),
-    db.prepare(`SELECT date, COUNT(DISTINCT player_id) AS players, SUM(guess) AS guesses FROM ${played} GROUP BY date`),
-    db.prepare('SELECT date, status, attempt_count AS n, COUNT(*) AS people FROM results WHERE round = 1 GROUP BY date, status, attempt_count'),
-    db.prepare(`SELECT COUNT(*) AS players, COALESCE(SUM(days > 1), 0) AS returned FROM (SELECT COUNT(DISTINCT date) AS days FROM ${played} GROUP BY player_id)`),
-    db.prepare("SELECT date, MAX(n) AS n FROM (SELECT date, COUNT(*) AS n FROM results WHERE status = 'solved' GROUP BY date, player_id) GROUP BY date"),
+    db.prepare(`SELECT date, COUNT(DISTINCT player_id) AS players, SUM(guess) AS guesses, ${via} FROM ${played} LEFT JOIN players USING (player_id) GROUP BY date`),
+    db.prepare(`SELECT date, status, attempt_count AS n, COUNT(*) AS people FROM results WHERE round = 1 AND ${counted} GROUP BY date, status, attempt_count`),
+    db.prepare(`SELECT COUNT(*) AS players, COALESCE(SUM(days > 1), 0) AS returned, ${via} FROM (SELECT player_id, COUNT(DISTINCT date) AS days FROM ${played} GROUP BY player_id) LEFT JOIN players USING (player_id)`),
+    db.prepare(`SELECT date, MAX(n) AS n FROM (SELECT date, COUNT(*) AS n FROM results WHERE status = 'solved' AND ${counted} GROUP BY date, player_id) GROUP BY date`),
   ])
   const byDate = new Map(tries!.results.map((t) => [t.date, t]))
   const bestOf = new Map(best!.results.map((r) => [r.date, r.n]))
@@ -29,6 +33,9 @@ export async function adminStats(db: D1Database): Promise<AdminStats> {
     today,
     last_puzzle: all.at(-1)?.date ?? null,
     players: people!.results[0].players,
+    kakao: people!.results[0].kakao,
+    browser: people!.results[0].browser,
+    me_excluded: meExcluded,
     returned: people!.results[0].returned,
     days: all.filter((p) => p.date <= today).reverse().map(({ date, figure_id }) => {
       const mine = results!.results.filter((r) => r.date === date)
@@ -37,6 +44,8 @@ export async function adminStats(db: D1Database): Promise<AdminStats> {
         name: answerOf(figure_id).name,
         players: byDate.get(date)?.players ?? 0,
         guesses: byDate.get(date)?.guesses ?? 0,
+        kakao: byDate.get(date)?.kakao ?? 0,
+        browser: byDate.get(date)?.browser ?? 0,
         best: bestOf.get(date) ?? 0,
         gave_up: mine.filter((r) => r.status === 'gave_up').reduce((s, r) => s + r.people, 0),
         solved: mine.filter((r) => r.status === 'solved').map((r) => ({ tries: r.n, people: r.people })),

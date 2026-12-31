@@ -1,6 +1,7 @@
 import { answerOf, figureIds, hintTexts, rankAll } from './content'
 import { kstDate } from './date'
-import type { GameState, Status } from './types'
+import { rememberPlayer } from './players'
+import type { GameState, Status, Via } from './types'
 
 export const MAX_HINTS = 5
 export const MAX_TRIES = 5
@@ -83,7 +84,7 @@ export async function loadState(db: D1Database, player: string, date: string, ro
  * 동시에 두 번 눌러도 번호가 겹치거나 끝난 문제에 시도가 붙지 않는다.
  * 정답이거나 다섯 번을 다 썼으면 결과도 같은 batch(트랜잭션)로 저장한다.
  */
-export async function saveAttempt(db: D1Database, player: string, date: string, round: number, figureId: string, answerId: string) {
+export async function saveAttempt(db: D1Database, player: string, date: string, round: number, figureId: string, answerId: string, via: Via) {
   const now = new Date().toISOString()
   const insert = db
     .prepare(
@@ -103,17 +104,17 @@ export async function saveAttempt(db: D1Database, player: string, date: string, 
        ON CONFLICT DO NOTHING`,
     )
     .bind(player, date, answerId, now, MAX_TRIES, round)
-  await db.batch([insert, finish])
+  await db.batch([insert, finish, rememberPlayer(db, player, via)])
 }
 
 /** 아직 안 끝난 인물을 포기로 끝낸다. 이름을 한 번도 안 댔어도 된다. */
-export async function giveUp(db: D1Database, player: string, date: string, round: number) {
-  await db
+export async function giveUp(db: D1Database, player: string, date: string, round: number, via: Via) {
+  const finish = db
     .prepare(
       `INSERT INTO results (player_id, date, round, status, attempt_count, finished_at)
        SELECT ?1, ?2, ?3, 'gave_up', COUNT(*), ?4 FROM attempts WHERE player_id = ?1 AND date = ?2 AND round = ?3
        ON CONFLICT DO NOTHING`,
     )
     .bind(player, date, round, new Date().toISOString())
-    .run()
+  await db.batch([finish, rememberPlayer(db, player, via)])
 }
