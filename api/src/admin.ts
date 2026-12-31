@@ -24,7 +24,7 @@ export async function adminStats(db: D1Database, me: string | null): Promise<Adm
   const came = `(SELECT player_id, date FROM visits WHERE ${counted} UNION SELECT player_id, date FROM ${played})`
   const via = "COUNT(DISTINCT CASE WHEN via = 'kakao' THEN player_id END) AS kakao, COUNT(DISTINCT CASE WHEN via = 'browser' THEN player_id END) AS browser"
   const meExcluded = await isExcluded(db, me)
-  const [puzzles, tries, results, people, best, visits, visitors] = await db.batch<any>([
+  const [puzzles, tries, results, people, best, visits, visitors, extras, roundPlayers, roundResults] = await db.batch<any>([
     db.prepare('SELECT date, figure_id FROM daily_puzzle ORDER BY date'),
     db.prepare(`SELECT date, COUNT(DISTINCT player_id) AS players, SUM(guess) AS guesses FROM ${played} GROUP BY date`),
     db.prepare(`SELECT date, status, attempt_count AS n, COUNT(*) AS people FROM results WHERE round = 1 AND ${counted} GROUP BY date, status, attempt_count`),
@@ -32,10 +32,21 @@ export async function adminStats(db: D1Database, me: string | null): Promise<Adm
     db.prepare(`SELECT date, MAX(n) AS n FROM (SELECT date, COUNT(*) AS n FROM results WHERE status = 'solved' AND ${counted} GROUP BY date, player_id) GROUP BY date`),
     db.prepare(`SELECT date, COUNT(DISTINCT player_id) AS visitors, ${via} FROM ${came} LEFT JOIN players USING (player_id) GROUP BY date`),
     db.prepare(`SELECT COUNT(DISTINCT player_id) AS visitors, ${via} FROM ${came} LEFT JOIN players USING (player_id)`),
+    db.prepare('SELECT date, round, figure_id FROM extra_puzzle ORDER BY date, round'),
+    db.prepare(`SELECT date, round, COUNT(*) AS players FROM (SELECT player_id, date, round FROM attempts WHERE ${counted} UNION SELECT player_id, date, round FROM results WHERE ${counted}) GROUP BY date, round`),
+    db.prepare(`SELECT date, round, SUM(status = 'solved') AS solved, SUM(status = 'gave_up') AS gave_up, AVG(CASE WHEN status = 'solved' THEN attempt_count END) AS average FROM results WHERE ${counted} GROUP BY date, round`),
   ])
   const byDate = new Map(tries!.results.map((t) => [t.date, t]))
   const bestOf = new Map(best!.results.map((r) => [r.date, r.n]))
   const cameOn = new Map(visits!.results.map((v) => [v.date, v]))
+  const roundKey = (r: { date: string; round: number }) => `${r.date} ${r.round}`
+  const playersIn = new Map(roundPlayers!.results.map((r) => [roundKey(r), r.players]))
+  const resultIn = new Map(roundResults!.results.map((r) => [roundKey(r), r]))
+  const roundsOf = (date: string, first: string) =>
+    [{ date, round: 1, figure_id: first }, ...extras!.results.filter((e) => e.date === date)].map((e) => {
+      const r = resultIn.get(roundKey(e))
+      return { round: e.round, name: answerOf(e.figure_id).name, players: playersIn.get(roundKey(e)) ?? 0, solved: r?.solved ?? 0, gave_up: r?.gave_up ?? 0, average: r?.average ?? null }
+    })
   const all = puzzles!.results as { date: string; figure_id: string }[]
   return {
     today,
@@ -59,6 +70,7 @@ export async function adminStats(db: D1Database, me: string | null): Promise<Adm
         best: bestOf.get(date) ?? 0,
         gave_up: mine.filter((r) => r.status === 'gave_up').reduce((s, r) => s + r.people, 0),
         solved: mine.filter((r) => r.status === 'solved').map((r) => ({ tries: r.n, people: r.people })),
+        rounds: roundsOf(date, figure_id),
       }
     }),
     upcoming: all.filter((p) => p.date > today).map((p) => ({ date: p.date, name: answerOf(p.figure_id).name })),

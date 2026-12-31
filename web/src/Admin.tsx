@@ -29,6 +29,25 @@ function Detail({ day }: { day: AdminDay }) {
   )
 }
 
+function Rounds({ day }: { day: AdminDay }) {
+  return (
+    <section className="leaf">
+      <h2>{dayText(day.date)}에 나온 인물</h2>
+      <div className="scroll"><table className="days">
+        <thead><tr><th>차례</th><th>인물</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>푸는 중</th><th>평균 시도</th></tr></thead>
+        <tbody>
+          {day.rounds.map((r) => (
+            <tr key={r.round}>
+              <td>{r.round}</td><td>{r.name}</td><td>{r.players}</td><td>{r.solved} ({percent(r.solved, r.players)})</td><td>{r.gave_up}</td><td>{r.players - r.solved - r.gave_up}</td><td>{r.average?.toFixed(1) ?? '-'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+      <p className="src">둘째 인물부터는 앞 인물을 마친 사람만 만납니다. 푼 사람이 0명이면 화면만 열어 본 인물입니다.</p>
+    </section>
+  )
+}
+
 function Notes({ adminKey }: { adminKey: string }) {
   const [list, setList] = useState<AdminMessage[] | null>(null)
   const [error, setError] = useState('')
@@ -163,6 +182,7 @@ export default function Admin() {
             </section>
             <section className="leaf">
               <h2>날짜별</h2>
+              <p className="src">인물과 맞힘·못 맞힘·평균 시도는 첫 인물 것입니다. 날짜를 누르면 그날 나온 인물이 모두 아래에 나옵니다.</p>
               <div className="scroll"><table className="days">
                 <thead><tr><th>날짜</th><th>인물</th><th>들어온 사람</th><th>카톡</th><th>브라우저</th><th>푼 사람</th><th>맞힘</th><th>못 맞힘</th><th>평균 시도</th><th>최다 맞힘</th></tr></thead>
                 <tbody>
@@ -175,6 +195,7 @@ export default function Admin() {
                 </tbody>
               </table></div>
             </section>
+            {day && <Rounds day={day} />}
             {day && <Detail day={day} />}
             <Notes adminKey={key} />
             <section className="leaf">

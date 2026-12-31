@@ -43,6 +43,18 @@ export interface GameState {
   answer?: Answer
 }
 
+/** 그날 round번째 인물의 현황 */
+export interface AdminRound {
+  round: number
+  name: string
+  players: number
+  solved: number
+  /** 못 맞혔거나 포기한 사람 */
+  gave_up: number
+  /** 맞힌 사람의 평균 시도. 맞힌 사람이 없으면 null */
+  average: number | null
+}
+
 export interface AdminDay {
   date: string
   name: string
@@ -59,6 +71,8 @@ export interface AdminDay {
   best: number
   /** 첫 인물을 몇 번 만에 맞혔는지와 그 사람 수 */
   solved: { tries: number; people: number }[]
+  /** 그날 나온 인물 모두. 차례 순서 */
+  rounds: AdminRound[]
 }
 
 export interface AdminStats {

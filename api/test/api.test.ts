@@ -235,11 +235,13 @@ test('관리자 현황: 열쇠가 있어야 보인다', async () => {
   const read = async () => (await (await stats('k1')).json()) as any
   const before = await read()
 
+  const roundOf = (s: any, n: number) => s.days[0].rounds.find((r: any) => r.round === n) ?? { players: 0, solved: 0, gave_up: 0 }
   const winner = client()
   await winner.guess(WRONG[0])
   await winner.guess(ANSWER)
   await winner.call('/today?round=2')
-  await winner.guess(await extra(2), TODAY, 2) // 둘째 인물 기록은 첫 인물 통계에 섞이지 않는다
+  const secondId = await extra(2)
+  await winner.guess(secondId, TODAY, 2) // 둘째 인물 기록은 첫 인물 통계에 섞이지 않는다
   await client().call('/give-up', { date: TODAY, round: 1 }) // 이름을 안 대고 포기한 사람도 센다
   const quitter = client()
   for (const id of WRONG.slice(0, 5)) await quitter.guess(id)
@@ -252,6 +254,13 @@ test('관리자 현황: 열쇠가 있어야 보인다', async () => {
   expect(after.players - before.players).toBe(3)
   expect([b.players - a.players, b.guesses - a.guesses, b.gave_up - a.gave_up]).toEqual([3, 8, 2])
   expect(b.best).toBeGreaterThanOrEqual(2)
+  const grew = (n: number) => ['players', 'solved', 'gave_up'].map((k) => roundOf(after, n)[k] - roundOf(before, n)[k])
+  expect(grew(1)).toEqual([3, 1, 2])
+  expect(grew(2)).toEqual([1, 1, 0])
+  expect(b.rounds.map((r: any) => r.round)).toEqual(b.rounds.map((_: any, i: number) => i + 1))
+  expect(roundOf(after, 1).name).toBe('세조')
+  expect(roundOf(after, 2).name).toBe(figures.find((f) => f.id === secondId)!.name)
+  expect(roundOf(after, 1).average).toBeCloseTo(b.solved.reduce((s: number, x: any) => s + x.tries * x.people, 0) / b.solved.reduce((s: number, x: any) => s + x.people, 0))
   const two = (d: any) => d.solved.find((s: any) => s.tries === 2)?.people ?? 0
   expect(two(b) - two(a)).toBe(1)
 })
